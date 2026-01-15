@@ -1,0 +1,52 @@
+import type { LucideIcon } from 'lucide-react';
+
+export type Event = {
+  id: string;
+  name: string;
+  date: string;
+  time: string;
+  datetime: Date;
+  organizer: string;
+  category: string;
+  tags: string[];
+  recommendationType?: 'recommended' | 'popular';
+  posterUrl: string;
+  description: string;
+  venue: string;
+  attendees: { name: string; avatarUrl: string }[];
+  registeredUsers: string[];
+  isCompleted: boolean;
+};
+
+export type User = {
+  id: string;
+  name: string;
+  avatarUrl: string;
+  department: string;
+  year: number;
+  interests: string[];
+  eventsRegistered: string[]; // array of event IDs
+  eventsAttended: string[]; // array of event IDs
+  badges: { name: string; icon: LucideIcon }[];
+  participationScore: number; // 0 to 100
+};
+
+export type Notification = {
+  id: string;
+  type: 'reminder' | 'suggestion' | 'update';
+  message: string;
+  time: string; // e.g., "2 hours ago"
+  eventId?: string;
+};
+
+export type EventCategory = {
+  id: string;
+  name: string;
+  icon: string;
+};
+
+export type UserInterest = {
+  id: string;
+  name: string;
+  icon: LucideIcon;
+};
