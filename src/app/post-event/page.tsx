@@ -83,13 +83,43 @@ export default function PostEventPage() {
   }
 
   const onSubmit = async (values: z.infer<typeof eventSchema>) => {
-    if (!firestore || !storage || !user.profile?.college) return;
+    if (!user.profile?.college) {
+      toast({
+        variant: 'destructive',
+        title: 'Profile Incomplete',
+        description: 'Please add your college to your profile before posting an event.',
+      });
+      return;
+    }
+    
+    if (!firestore || !storage) {
+      toast({
+        variant: 'destructive',
+        title: 'Firebase Not Ready',
+        description: 'The connection to the database is not available. Please try again later.',
+      });
+      console.error('Firestore or Storage service not available.');
+      return;
+    }
+
     setIsSubmitting(true);
 
+    let posterUrl: string;
     try {
       const posterFile = values.poster[0];
-      const posterUrl = await uploadFile(storage, posterFile, 'event-posters');
-      
+      posterUrl = await uploadFile(storage, posterFile, 'event-posters');
+    } catch (error) {
+      console.error("Error uploading poster:", error);
+      toast({
+          variant: "destructive",
+          title: "Image Upload Failed",
+          description: "Could not upload the event poster. This is often due to missing Firebase Storage security rules.",
+      });
+      setIsSubmitting(false);
+      return;
+    }
+
+    try {
       const eventData = {
           name: values.name,
           category: values.category,
@@ -113,11 +143,11 @@ export default function PostEventPage() {
       router.push(`/events/${docRef.id}`);
 
     } catch (error) {
-        console.error("Error posting event:", error);
+        console.error("Error saving event to Firestore:", error);
         toast({
             variant: "destructive",
-            title: "Something went wrong",
-            description: "Could not post the event. Please try again.",
+            title: "Event Save Failed",
+            description: "Could not save the event details. You may not have permission to write to the events collection.",
         });
     } finally {
         setIsSubmitting(false);
