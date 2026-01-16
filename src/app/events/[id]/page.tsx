@@ -14,14 +14,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Calendar, Clock, Pin, Users, Share2, MessageCircle, Check } from 'lucide-react';
 
-
-type EventDetailsPageProps = {
-  params: {
-    id: string;
-  };
-};
-
-const EventDetailsPage = ({ params: propsParams }: EventDetailsPageProps) => {
+const EventDetailsPage = () => {
   const params = useParams();
   const event = data.events.find(e => e.id === params.id);
   const router = useRouter();
