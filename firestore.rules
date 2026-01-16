@@ -9,7 +9,8 @@ service cloud.firestore {
     }
 
     // Events can be read by anyone, created by authenticated users, and updated/deleted only by their creator.
-    match /colleges/{collegeId}/events/{eventId} {
+    // Use recursive wildcard to match the 'events' collection group query.
+    match /{path=**}/events/{eventId} {
       allow read: if true;
       allow create: if request.auth != null;
       allow update, delete: if request.auth != null && request.auth.uid == resource.data.createdBy;
