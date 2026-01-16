@@ -122,7 +122,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <div className="relative flex min-h-screen w-full flex-col" suppressHydrationWarning>
+    <div className="relative flex min-h-screen w-full flex-col">
       <AppHeader />
       <main className="flex-1 pb-20 md:pb-0">{children}</main>
       <BottomNav />
