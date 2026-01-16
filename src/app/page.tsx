@@ -10,18 +10,20 @@ import { recommendEvents } from '@/ai/flows/smart-event-recommendations';
 import type { Event } from '@/lib/types';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Timestamp, where, orderBy } from 'firebase/firestore';
+import { Button } from '@/components/ui/button';
+import Link from 'next/link';
 
 export default function Home() {
-  const { user } = useUser();
+  const { user, loading: userLoading } = useUser();
   const [filters, setFilters] = useState({
     category: 'all',
     college: 'all',
     club: 'all',
   });
 
-  // Fetch all published events, sorted by date.
-  // This is more efficient as it doesn't fetch drafts or cancelled events.
+  // Only fetch events if the user is logged in.
   const { data: allPublishedEvents, loading: allEventsLoading } = useCollection<Event>('events', {
+    enabled: !!user,
     constraints: [
       where('status', '==', 'published'),
       orderBy('datetime', 'asc')
@@ -60,7 +62,7 @@ export default function Home() {
       }
     };
 
-    if (allPublishedEvents) {
+    if (user && allPublishedEvents) {
         getRecommendations();
     }
   }, [user, allPublishedEvents]);
@@ -79,7 +81,6 @@ export default function Home() {
         const eventDate = (event.datetime as Timestamp)?.toDate();
         if (!eventDate) return false;
 
-        // isPublished check is no longer needed here, but we still need to check if it's upcoming
         const isUpcoming = eventDate >= now;
         const categoryMatch = filters.category === 'all' || event.category === filters.category;
         const collegeMatch = filters.college === 'all' || event.collegeName === filters.college;
@@ -87,7 +88,6 @@ export default function Home() {
 
         return isUpcoming && categoryMatch && collegeMatch && clubMatch;
       });
-      // Sorting is also handled by the Firestore query.
   }, [allPublishedEvents, filters]);
 
 
@@ -98,7 +98,7 @@ export default function Home() {
     return upcomingEvents.filter(event => !recommendedEventIds.has(event.id));
   }, [upcomingEvents, recommendedEventIds]);
 
-  const isLoading = allEventsLoading;
+  const isLoading = userLoading || (user && allEventsLoading);
 
   return (
     <div className="container mx-auto sm:px-4 py-6">
@@ -145,6 +145,14 @@ export default function Home() {
               <Skeleton className="h-80 w-full" />
               <Skeleton className="h-80 w-full" />
           </div>
+        ) : !user ? (
+            <div className="text-center py-8 text-muted-foreground border-2 border-dashed rounded-lg">
+                <h3 className="text-lg font-semibold text-foreground">Welcome to NextFest!</h3>
+                <p className="mt-2">Please log in or create an account to view upcoming events.</p>
+                 <Button asChild className="mt-4">
+                    <Link href="/login">Login</Link>
+                </Button>
+            </div>
         ) : filteredEvents.length > 0 ? (
           <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
             {filteredEvents.map((event) => (
