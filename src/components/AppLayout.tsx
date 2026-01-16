@@ -33,7 +33,7 @@ const AppHeader = () => {
       <div className="container flex h-16 items-center">
         <Link href="/" className="mr-6 flex items-center space-x-2">
           <span className="text-2xl font-bold font-headline text-primary">
-            CampusPulse
+            NextFest
           </span>
         </Link>
         <nav className="hidden md:flex items-center space-x-6 text-sm font-medium">

@@ -19,7 +19,7 @@ function initializeFirebase() {
     firebaseConfig.apiKey === 'YOUR_API_KEY'
   ) {
     console.warn(`
-      [CampusPulse] Firebase configuration is missing.
+      [NextFest] Firebase configuration is missing.
       Please replace the placeholder values in 'src/firebase/config.ts' 
       with your actual project configuration from the Firebase console.
       Authentication and database features will not work until this is done.

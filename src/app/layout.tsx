@@ -6,8 +6,8 @@ import { FirebaseClientProvider } from '@/firebase/client-provider';
 import FirebaseErrorListener from '@/components/FirebaseErrorListener';
 
 export const metadata: Metadata = {
-  title: 'CampusPulse',
-  description: 'Your college event companion',
+  title: 'NextFest',
+  description: 'Your event companion',
 };
 
 export default function RootLayout({
