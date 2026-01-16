@@ -14,21 +14,14 @@ let auth: Auth;
 let firestore: Firestore;
 
 function initializeFirebase() {
-  if (
-    !firebaseConfig.apiKey ||
-    firebaseConfig.apiKey === 'YOUR_API_KEY'
-  ) {
-    console.warn(`
-      [NextFest] Firebase configuration is missing.
-      Please replace the placeholder values in 'src/firebase/config.ts' 
-      with your actual project configuration from the Firebase console.
-      Authentication and database features will not work until this is done.
-    `);
-  }
+  // The UI on the login/signup pages will guide the user to configure Firebase.
+  // We only initialize if the config is valid to prevent crashes.
   if (getApps().length === 0) {
-    firebaseApp = initializeApp(firebaseConfig);
-    auth = getAuth(firebaseApp);
-    firestore = getFirestore(firebaseApp);
+    if (firebaseConfig.apiKey && firebaseConfig.apiKey !== 'YOUR_API_KEY' && firebaseConfig.apiKey !== 'AIzaSyBPaCIOGaq6QncPKnmXj55q7cR0W7Ru0Bo') {
+      firebaseApp = initializeApp(firebaseConfig);
+      auth = getAuth(firebaseApp);
+      firestore = getFirestore(firebaseApp);
+    }
   }
   return { firebaseApp, auth, firestore };
 }
