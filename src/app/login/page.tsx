@@ -40,11 +40,11 @@ export default function LoginPage() {
         case 'auth/unauthorized-domain':
         case 'auth/internal-error':
             title = "Firebase Configuration Error";
-            description = "Your app's domain is not authorized. Please go to the Firebase Console > Authentication > Settings > Authorized domains, and add the domain you are using.";
+            description = "Your app's domain is not authorized for Google Sign-In. This is a common issue in development. Go to your Firebase Console > Authentication > Settings > Authorized domains, and add the domain from your browser's URL bar.";
             break;
         default:
             title = "Google Sign-In Failed";
-            description = "Could not sign in with Google. This is often a configuration issue. Please check the following: \n1. Have you replaced the placeholder values in `src/firebase/config.ts`? \n2. Is the Google Sign-In provider enabled in your Firebase Console? \n3. Is your domain authorized in the Firebase Console?";
+            description = "Could not sign in with Google. This is almost always a Firebase configuration issue. Please check the following: \n1. Have you replaced the placeholder values in `src/firebase/config.ts`? \n2. Is the Google Sign-In provider enabled in your Firebase Console? \n3. Is your domain authorized in the Firebase Console?";
             break;
       }
        toast({
