@@ -32,7 +32,7 @@ const AppHeader = () => {
     <header className="sticky top-0 z-40 w-full border-b bg-background/80 backdrop-blur-sm">
       <div className="container flex h-16 items-center">
         <Link href="/" className="mr-6 flex items-center space-x-2">
-          <Triangle className="h-6 w-6 text-foreground" fill="currentColor" />
+          <Triangle className="h-6 w-6 text-foreground" />
           <span className="text-2xl font-bold font-headline text-primary">
             NextFest
           </span>
