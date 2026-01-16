@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { format, isSameDay } from 'date-fns';
 import { events } from '@/lib/data';
 import { Calendar } from '@/components/ui/calendar';
@@ -14,6 +14,10 @@ export default function CalendarPage() {
   const eventsOnSelectedDate = events
     .filter(event => date && isSameDay(event.datetime, date))
     .sort((a, b) => a.datetime.getTime() - b.datetime.getTime());
+  
+  const eventDays = useMemo(() => {
+    return events.map(event => event.datetime);
+  }, []);
 
   return (
     <div className="container py-6">
@@ -25,6 +29,10 @@ export default function CalendarPage() {
             selected={date}
             onSelect={setDate}
             className="p-0"
+            modifiers={{ hasEvents: eventDays }}
+            modifiersClassNames={{
+              hasEvents: 'has-events',
+            }}
           />
         </Card>
         <div className="space-y-4">
