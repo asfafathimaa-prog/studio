@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -49,13 +49,18 @@ export default function CreateEventPage() {
   const [isUploading, setIsUploading] = useState(false);
   const [posterUrl, setPosterUrl] = useState<string | null>(null);
   const [uploadError, setUploadError] = useState<string | null>(null);
+  const [isClient, setIsClient] = useState(false);
+
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
 
   const form = useForm<EventFormValues>({
     resolver: zodResolver(eventSchema),
     defaultValues: {
       name: '',
       organizer: '',
-      collegeName: user?.profile?.college || '',
+      collegeName: '',
       description: '',
       venue: '',
       registrationInfo: '',
@@ -256,7 +261,7 @@ export default function CreateEventPage() {
                               mode="single"
                               selected={field.value}
                               onSelect={field.onChange}
-                              disabled={(date) => date < new Date()}
+                              disabled={isClient ? (date) => date < new Date() : (date) => true}
                               initialFocus
                             />
                              <div className="p-3 border-t border-border">
