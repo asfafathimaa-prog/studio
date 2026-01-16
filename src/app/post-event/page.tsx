@@ -31,7 +31,7 @@ const eventSchema = z.object({
   name: z.string().min(3, 'Event name must be at least 3 characters'),
   category: z.string({ required_error: 'Please select a category' }),
   description: z.string().min(10, 'Description must be at least 10 characters'),
-  datetime: z.date({ required_error: 'Please select a date and time' }),
+  datetime: z.date({ required_error: 'Please select a date and time' }).refine(date => date > new Date(), 'Event date must be in the future'),
   venue: z.string().min(3, 'Venue is required'),
   organizer: z.string().min(3, 'Organizer is required'),
   tags: z.string().min(3, 'Please add at least one tag'),
@@ -134,14 +134,14 @@ export default function PostEventPage() {
           status: 'published' as const,
       };
       
-      const docRef = await addEvent(firestore, user.uid, eventData);
+      await addEvent(firestore, user.uid, eventData);
 
       toast({
         title: 'Event Posted!',
         description: 'Your event has been successfully published.',
       });
       
-      router.push(`/events/${docRef.id}`);
+      router.push('/');
 
     } catch (error) {
         console.error("Error saving event to Firestore:", error);
