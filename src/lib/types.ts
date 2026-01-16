@@ -7,6 +7,7 @@ export type Event = {
   time: string;
   datetime: Date;
   organizer: string;
+  college?: string;
   category: string;
   tags: string[];
   recommendationType?: 'recommended' | 'popular';

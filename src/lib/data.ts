@@ -44,6 +44,7 @@ export const events: Event[] = [
     time: '9:00 AM - 9:00 PM',
     datetime: new Date(now.getTime() + 2 * 24 * 60 * 60 * 1000), // 2 days from now
     organizer: 'Tech Club',
+    college: 'College of Engineering, Trivandrum',
     category: 'tech',
     tags: ['Hackathon', 'AI', 'Coding'],
     recommendationType: 'recommended',
@@ -64,6 +65,7 @@ export const events: Event[] = [
     time: '6:00 PM onwards',
     datetime: new Date(now.getTime() + 10 * 24 * 60 * 60 * 1000), // 10 days from now
     organizer: 'Music Club',
+    college: 'MACE - Mar Athanasius College of Engineering, Kothamangalam',
     category: 'fests',
     tags: ['Fest', 'Music'],
     recommendationType: 'popular',
@@ -85,6 +87,7 @@ export const events: Event[] = [
     time: '2:00 PM - 4:00 PM',
     datetime: new Date(now.getTime() + 2 * 24 * 60 * 60 * 1000 + 5 * 60 * 60 * 1000), // 2 days, 5 hours from now
     organizer: 'Design Hub',
+    college: 'College of Engineering, Trivandrum',
     category: 'workshops',
     tags: ['Workshop', 'Design'],
     posterUrl: 'https://picsum.photos/seed/203/600/400',
@@ -119,6 +122,7 @@ export const events: Event[] = [
     time: '7:00 PM - 9:00 PM',
     datetime: new Date(now.getTime() - 20 * 24 * 60 * 60 * 1000), // 20 days ago
     organizer: 'Cultural Club',
+    college: 'Rajagiri School of Engineering & Technology, Kakkanad',
     category: 'cultural',
     tags: ['Cultural', 'Dance'],
     posterUrl: 'https://picsum.photos/seed/205/600/400',
