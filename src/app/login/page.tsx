@@ -27,8 +27,18 @@ export default function LoginPage() {
       }
     } catch (error: any) {
       let description = "Could not sign in with Google. Please try again.";
-      if (error.code && (error.code === 'auth/popup-closed-by-user' || error.code === 'auth/unauthorized-domain' || error.code === 'auth/internal-error')) {
-          description = "Sign-in failed. This may be due to a configuration issue. Please ensure your Firebase project is set up correctly and the app's domain is authorized for authentication."
+      switch (error.code) {
+        case 'auth/api-key-not-valid':
+          description = "Your Firebase API Key is not valid. Please go to your Firebase project console, copy your project's web app configuration, and paste it into the `src/firebase/config.ts` file.";
+          break;
+        case 'auth/popup-closed-by-user':
+        case 'auth/unauthorized-domain':
+        case 'auth/internal-error':
+          description = "Sign-in failed. This may be due to a configuration issue. Please ensure your Firebase project is set up correctly and the app's domain is authorized for authentication.";
+          break;
+        default:
+            description = "Could not sign in with Google. Please try again later.";
+            break;
       }
        toast({
         variant: "destructive",
@@ -56,6 +66,9 @@ export default function LoginPage() {
       let description = "An unexpected error occurred. Please try again.";
       // Firebase provides specific error codes for different issues.
       switch (error.code) {
+        case 'auth/api-key-not-valid':
+          description = "Your Firebase API Key is not valid. Please go to your Firebase project console, copy your project's web app configuration, and paste it into the `src/firebase/config.ts` file.";
+          break;
         case 'auth/invalid-credential':
           description = "Invalid email or password. Please check your credentials and try again.";
           break;

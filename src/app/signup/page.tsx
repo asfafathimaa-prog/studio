@@ -34,8 +34,18 @@ export default function SignupPage() {
       }
     } catch (error: any) {
       let description = "Could not sign up with Google. Please try again.";
-      if (error.code && (error.code === 'auth/popup-closed-by-user' || error.code === 'auth/unauthorized-domain' || error.code === 'auth/internal-error')) {
-          description = "Sign-up failed. This may be due to a configuration issue. Please ensure your Firebase project is set up correctly and the app's domain is authorized for authentication."
+      switch (error.code) {
+        case 'auth/api-key-not-valid':
+          description = "Your Firebase API Key is not valid. Please go to your Firebase project console, copy your project's web app configuration, and paste it into the `src/firebase/config.ts` file.";
+          break;
+        case 'auth/popup-closed-by-user':
+        case 'auth/unauthorized-domain':
+        case 'auth/internal-error':
+            description = "Sign-up failed. This may be due to a configuration issue. Please ensure your Firebase project is set up correctly and the app's domain is authorized for authentication."
+            break;
+        default:
+            description = "Could not sign up with Google. Please try again later.";
+            break;
       }
       toast({
         variant: "destructive",
@@ -69,10 +79,28 @@ export default function SignupPage() {
         toast({ title: 'Welcome!', description: 'Your account has been created successfully.' });
       }
     } catch (error: any) {
+      let description = "An unexpected error occurred. Please try again.";
+      switch (error.code) {
+        case 'auth/api-key-not-valid':
+          description = "Your Firebase API Key is not valid. Please go to your Firebase project console, copy your project's web app configuration, and paste it into the `src/firebase/config.ts` file.";
+          break;
+        case 'auth/email-already-in-use':
+          description = "This email address is already in use by another account.";
+          break;
+        case 'auth/weak-password':
+          description = "The password is too weak. Please use a stronger password.";
+          break;
+        case 'auth/invalid-email':
+            description = "The email address is not valid. Please enter a valid email.";
+            break;
+        default:
+          description = "Sign-up failed. This might be due to a configuration issue. Please ensure your Firebase project is set up correctly.";
+          break;
+      }
       toast({
         variant: "destructive",
         title: "Uh oh! Sign-up failed.",
-        description: error.message || "Could not create your account. Please try again.",
+        description: description,
       });
       console.error(error);
     } finally {
