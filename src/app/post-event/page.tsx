@@ -48,6 +48,13 @@ export default function PostEventPage() {
 
   const form = useForm<z.infer<typeof eventSchema>>({
     resolver: zodResolver(eventSchema),
+    defaultValues: {
+      name: '',
+      description: '',
+      venue: '',
+      organizer: '',
+      tags: '',
+    },
   });
 
   if (userLoading) {
