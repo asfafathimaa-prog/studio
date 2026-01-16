@@ -10,6 +10,7 @@ import { Avatar, AvatarFallback, AvatarImage } from './ui/avatar';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from './ui/dropdown-menu';
 import { signOutUser } from '@/firebase/auth/service';
 import { cn } from '@/lib/utils';
+import Chatbot from './Chatbot';
 
 const navItems = [
   { href: '/', label: 'Home' },
@@ -127,6 +128,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       <AppHeader />
       <main className="flex-1 pb-20 md:pb-0">{children}</main>
       <BottomNav />
+      <Chatbot />
     </div>
   );
 }

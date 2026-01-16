@@ -72,3 +72,9 @@ export type UserInterest = {
   name: string;
   icon: LucideIcon;
 };
+
+export type ChatMessage = {
+  id: string;
+  role: 'user' | 'bot';
+  content: string;
+};
