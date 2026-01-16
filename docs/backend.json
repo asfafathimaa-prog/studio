@@ -41,6 +41,20 @@
             "type": "string"
           },
           "description": "A list of the user's interests."
+        },
+        "eventsRegistered": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "A list of event IDs the user is registered for."
+        },
+        "eventsAttended": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "A list of event IDs the user has attended."
         }
       },
       "required": ["uid", "name", "email"]

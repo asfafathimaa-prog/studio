@@ -42,6 +42,8 @@ export type UserProfile = {
   department?: string;
   year?: number;
   interests?: string[];
+  eventsRegistered?: string[];
+  eventsAttended?: string[];
 };
 
 export type AppUser = FirebaseUser & {

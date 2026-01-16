@@ -1,16 +1,61 @@
+'use client';
+
+import { useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
+import { useRouter } from 'next/navigation';
 import type { Event } from '@/lib/types';
+import { useUser, useFirestore } from '@/firebase';
+import { useToast } from '@/hooks/use-toast';
+import { registerForEvent, unregisterForEvent } from '@/firebase/events/service';
+
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Calendar, Clock, Pin, Users } from 'lucide-react';
+import { Calendar, Clock, Pin, Users, Check } from 'lucide-react';
 
 type EventCardProps = {
   event: Event;
 };
 
 export default function EventCard({ event }: EventCardProps) {
+  const router = useRouter();
+  const { toast } = useToast();
+  const { user } = useUser();
+  const firestore = useFirestore();
+  const [isRegistering, setIsRegistering] = useState(false);
+
+  const isRegistered = user?.profile?.eventsRegistered?.includes(event.id);
+
+  const handleRegisterClick = async (e: React.MouseEvent) => {
+    e.preventDefault(); // Prevent navigating to event details page
+    if (!user) {
+      router.push('/login');
+      return;
+    }
+    if (!firestore) return;
+
+    setIsRegistering(true);
+    try {
+      if (isRegistered) {
+        await unregisterForEvent(firestore, user.uid, event.id);
+        toast({ title: "Successfully unregistered from the event." });
+      } else {
+        await registerForEvent(firestore, user.uid, event.id);
+        toast({ title: "Successfully registered for the event!" });
+      }
+    } catch (error) {
+      toast({
+        variant: 'destructive',
+        title: 'Registration failed',
+        description: 'Could not update your registration. Please try again.',
+      });
+    } finally {
+      setIsRegistering(false);
+    }
+  };
+
+
   return (
     <Card className="overflow-hidden transition-all hover:shadow-lg">
       <Link href={`/events/${event.id}`} className="block">
@@ -61,7 +106,19 @@ export default function EventCard({ event }: EventCardProps) {
           <Button asChild className="flex-1">
             <Link href={`/events/${event.id}`}>View Details</Link>
           </Button>
-          <Button variant="outline" className="flex-1">Register</Button>
+          <Button
+            variant={isRegistered ? 'secondary' : 'outline'}
+            className="flex-1"
+            onClick={handleRegisterClick}
+            disabled={isRegistering}
+          >
+            {isRegistering ? 'Please wait...' : isRegistered ? (
+              <>
+                <Check className="mr-2 h-4 w-4" />
+                Registered
+              </>
+            ) : 'Register'}
+          </Button>
         </div>
       </CardContent>
     </Card>

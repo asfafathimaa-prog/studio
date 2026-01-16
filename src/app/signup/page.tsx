@@ -10,15 +10,27 @@ import Link from "next/link";
 import { GoogleIcon } from "@/components/GoogleIcon";
 import { signInWithGoogle } from "@/firebase/auth/service";
 import { useRouter } from "next/navigation";
+import { useToast } from "@/hooks/use-toast";
 
 
 export default function SignupPage() {
   const router = useRouter();
+  const { toast } = useToast();
 
   const handleGoogleSignIn = async () => {
-    const user = await signInWithGoogle();
-    if (user) {
-      router.push('/');
+    try {
+      const user = await signInWithGoogle();
+      if (user) {
+        router.push('/');
+        toast({ title: 'Welcome!', description: 'Your account has been created successfully.' });
+      }
+    } catch (error: any) {
+      toast({
+        variant: "destructive",
+        title: "Uh oh! Sign-up failed.",
+        description: "Please check your connection or try again. If this persists, your Firebase project might not be configured correctly.",
+      });
+      console.error(error);
     }
   };
 

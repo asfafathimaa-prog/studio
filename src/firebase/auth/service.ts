@@ -1,18 +1,17 @@
 'use client';
 import {
-  getAuth,
   signInWithPopup,
   GoogleAuthProvider,
   signOut,
   type User,
 } from 'firebase/auth';
-import { doc, setDoc, getDoc, getFirestore } from 'firebase/firestore';
+import { doc, setDoc, getDoc } from 'firebase/firestore';
 import { initializeFirebase } from '../';
 
 const { auth, firestore } = initializeFirebase();
 const provider = new GoogleAuthProvider();
 
-export async function signInWithGoogle(): Promise<User | null> {
+export async function signInWithGoogle(): Promise<User> {
   try {
     const result = await signInWithPopup(auth, provider);
     const user = result.user;
@@ -31,6 +30,8 @@ export async function signInWithGoogle(): Promise<User | null> {
         department: '',
         year: 1,
         interests: [],
+        eventsRegistered: [],
+        eventsAttended: [],
       };
       await setDoc(userRef, newUserProfile);
     }
@@ -38,7 +39,7 @@ export async function signInWithGoogle(): Promise<User | null> {
     return user;
   } catch (error) {
     console.error('Error during Google sign-in:', error);
-    return null;
+    throw error;
   }
 }
 

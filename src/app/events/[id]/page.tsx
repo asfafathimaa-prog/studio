@@ -1,11 +1,19 @@
+'use client';
+
+import { useState } from 'react';
 import Image from 'next/image';
+import { useRouter, notFound } from 'next/navigation';
 import { events } from '@/lib/data';
-import { notFound } from 'next/navigation';
+import { useUser, useFirestore } from '@/firebase';
+import { useToast } from '@/hooks/use-toast';
+import { registerForEvent, unregisterForEvent } from '@/firebase/events/service';
+
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
-import { Calendar, Clock, Pin, Users, Share2, MessageCircle } from 'lucide-react';
+import { Calendar, Clock, Pin, Users, Share2, MessageCircle, Check } from 'lucide-react';
+
 
 type EventDetailsPageProps = {
   params: {
@@ -15,10 +23,45 @@ type EventDetailsPageProps = {
 
 const EventDetailsPage = ({ params }: EventDetailsPageProps) => {
   const event = events.find(e => e.id === params.id);
+  const router = useRouter();
+  const { toast } = useToast();
+  const { user } = useUser();
+  const firestore = useFirestore();
+  const [isRegistering, setIsRegistering] = useState(false);
 
   if (!event) {
     notFound();
   }
+
+  const isRegistered = user?.profile?.eventsRegistered?.includes(event.id);
+
+  const handleRegisterClick = async () => {
+    if (!user) {
+      router.push('/login');
+      return;
+    }
+    if (!firestore) return;
+
+    setIsRegistering(true);
+    try {
+      if (isRegistered) {
+        await unregisterForEvent(firestore, user.uid, event.id);
+        toast({ title: 'Successfully unregistered from the event.' });
+      } else {
+        await registerForEvent(firestore, user.uid, event.id);
+        toast({ title: 'Successfully registered for the event!' });
+      }
+    } catch (error) {
+      toast({
+        variant: 'destructive',
+        title: 'Registration failed',
+        description: 'Could not update your registration. Please try again.',
+      });
+    } finally {
+      setIsRegistering(false);
+    }
+  };
+
 
   return (
     <div>
@@ -104,8 +147,15 @@ const EventDetailsPage = ({ params }: EventDetailsPageProps) => {
           </Card>
           
            <div className="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-4">
-              <Button size="lg" className="w-full">
-                ✅ Register Now
+              <Button size="lg" className="w-full" onClick={handleRegisterClick} disabled={isRegistering}>
+                 {isRegistered ? (
+                  <>
+                    <Check className="mr-2 h-4 w-4" />
+                    Registered
+                  </>
+                ) : (
+                  '✅ Register Now'
+                )}
               </Button>
               <Button size="lg" variant="outline" className="w-full">
                 <Share2 className="mr-2 h-4 w-4" />
