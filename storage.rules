@@ -2,10 +2,11 @@ rules_version = '2';
 
 service firebase.storage {
   match /b/{bucket}/o {
-    // Allow anyone to read and write to the event-posters directory.
+    // Allow anyone to read and write to storage.
     // This is for demonstration purposes. For a production app, you would
-    // want to secure this, e.g., only allow authenticated users to write.
-    match /event-posters/{allPaths=**} {
+    // want to secure this, e.g., only allow authenticated users to write
+    // to specific paths.
+    match /{allPaths=**} {
       allow read, write: if true;
     }
   }

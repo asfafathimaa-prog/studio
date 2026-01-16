@@ -142,12 +142,12 @@ export default function CreateEventPage() {
       
       router.push('/');
 
-    } catch (error) {
+    } catch (error: any) {
         console.error("Error saving event to Firestore:", error);
         toast({
             variant: "destructive",
             title: "Event Save Failed",
-            description: "Could not save the event details. You may not have permission to write to the events collection.",
+            description: `Could not save the event. ${error.message || 'Please check the console for details.'}`,
         });
     } finally {
         setIsSubmitting(false);
