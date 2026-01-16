@@ -46,6 +46,7 @@ export default function CreateEventPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
   const [posterUrl, setPosterUrl] = useState<string | null>(null);
+  const [uploadError, setUploadError] = useState<string | null>(null);
 
   const form = useForm<z.infer<typeof eventSchema>>({
     resolver: zodResolver(eventSchema),
@@ -70,23 +71,26 @@ export default function CreateEventPage() {
 
     setIsUploading(true);
     setPosterUrl(null);
+    setUploadError(null);
     try {
       const url = await uploadFile(storage, file, 'event-posters');
       setPosterUrl(url);
       toast({ title: 'Poster uploaded successfully!' });
     } catch (error) {
       console.error("Error uploading poster:", error);
+      const description = 'Could not upload poster. This is often due to missing Firebase Storage security rules. Please check your Firebase console.';
+      setUploadError(description);
       toast({
         variant: 'destructive',
         title: 'Image Upload Failed',
-        description: 'Could not upload the event poster. This is often due to missing Firebase Storage security rules.',
+        description: description,
       });
     } finally {
       setIsUploading(false);
     }
   };
 
-  const onSubmit = async (values: z.infer<typeof eventSchema>) => {
+  const onSubmit = async (values: z.infer<typeof eventSchema>>) => {
     if (!firestore || !storage) {
       toast({
         variant: 'destructive',
@@ -343,6 +347,9 @@ export default function CreateEventPage() {
                     )}
                     {posterUrl && !isUploading && (
                          <p className="text-sm text-green-500 mt-2">✓ Poster uploaded successfully.</p>
+                    )}
+                    {uploadError && !isUploading && (
+                      <p className="text-sm text-destructive mt-2">{uploadError}</p>
                     )}
                     <FormMessage />
                   </FormItem>
