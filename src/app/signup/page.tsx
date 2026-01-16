@@ -12,6 +12,7 @@ import { GoogleIcon } from "@/components/GoogleIcon";
 import { signInWithGoogle, signUpWithEmail } from "@/firebase/auth/service";
 import { useRouter } from "next/navigation";
 import { useToast } from "@/hooks/use-toast";
+import { firebaseConfig } from "@/firebase/config";
 
 
 export default function SignupPage() {
@@ -23,6 +24,34 @@ export default function SignupPage() {
   const [year, setYear] = useState('');
   const [password, setPassword] = useState('');
   const [isSigningUp, setIsSigningUp] = useState(false);
+
+  const isConfigured = firebaseConfig.apiKey && firebaseConfig.apiKey !== 'YOUR_API_KEY';
+
+  if (!isConfigured) {
+    return (
+      <div className="flex items-center justify-center min-h-screen bg-background p-4">
+        <Card className="mx-auto w-full max-w-md">
+          <CardHeader>
+            <CardTitle className="text-2xl text-destructive">Firebase Not Configured</CardTitle>
+            <CardDescription>
+              Your app is not connected to Firebase. Authentication will not work until you configure it.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <p>Please follow these steps to get started:</p>
+            <ol className="list-decimal list-inside space-y-2 text-sm text-foreground/80">
+              <li>Go to the <a href="https://console.firebase.google.com/" target="_blank" rel="noopener noreferrer" className="underline text-primary">Firebase Console</a> and create a project.</li>
+              <li>In your project settings, find and copy your web app's configuration object.</li>
+              <li>Paste the configuration into the file at: <br /><code className="bg-muted px-2 py-1 my-1 inline-block rounded text-sm font-semibold">src/firebase/config.ts</code></li>
+            </ol>
+            <p className="text-muted-foreground text-xs pt-2">
+              Once you have pasted your configuration, this page will automatically update to show the sign up form.
+            </p>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
 
 
   const handleGoogleSignIn = async () => {
