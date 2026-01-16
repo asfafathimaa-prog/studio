@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { format, isSameDay } from 'date-fns';
 import { useCollection } from '@/firebase';
 import type { Event } from '@/lib/types';
@@ -12,8 +12,13 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { Skeleton } from '@/components/ui/skeleton';
 
 export default function CalendarPage() {
-  const [date, setDate] = useState<Date | undefined>(new Date());
+  const [date, setDate] = useState<Date | undefined>();
   const { data: events, loading: eventsLoading } = useCollection<Event>('events');
+
+  // Set initial date on the client to avoid hydration mismatch
+  useEffect(() => {
+    setDate(new Date());
+  }, []);
 
   const eventsOnSelectedDate = useMemo(() => {
     if (!events || !date) return [];
