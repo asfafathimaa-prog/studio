@@ -2,10 +2,10 @@
 // You can find your project's configuration in the Firebase console.
 // This is a placeholder configuration. Replace it with your actual Firebase project configuration.
 export const firebaseConfig = {
-  apiKey: "YOUR_API_KEY",
-  authDomain: "YOUR_AUTH_DOMAIN",
-  projectId: "YOUR_PROJECT_ID",
-  storageBucket: "YOUR_STORAGE_BUCKET",
-  messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
-  appId: "YOUR_APP_ID",
+  apiKey: "AIzaSyBPaCIOGaq6QncPKnmXj55q7cR0W7Ru0Bo",
+  authDomain: "studio-4909007801-9025f.firebaseapp.com",
+  projectId: "studio-4909007801-9025f",
+  storageBucket: "studio-4909007801-9025f.appspot.com",
+  messagingSenderId: "408354721050",
+  appId: "1:408354721050:web:690a2b049d30aba02830a3"
 };
