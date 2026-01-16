@@ -1,21 +1,18 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Global Read Rule: Allow anyone to read any document.
-    // This is safe for public data like events and user profiles (for display).
-    match /{document=**} {
-      allow read: if true;
-    }
 
-    // USERS
-    // Users can only write to their own profile.
     match /users/{userId} {
+      // Public profiles can be read by anyone.
+      allow read: if true;
+      // Users can only write to their own profile.
       allow write: if request.auth != null && request.auth.uid == userId;
     }
-    
-    // EVENTS
-    // Only users with the 'Club Execom' role can create, update, or delete events.
+
     match /events/{eventId} {
+      // Anyone can read events.
+      allow read: if true;
+      // Only users with 'Club Execom' role can create, update, or delete events.
       allow create, update, delete: if request.auth != null && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'Club Execom';
     }
   }
