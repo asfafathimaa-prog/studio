@@ -1,6 +1,10 @@
+'use client';
+
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { Search, Bell } from 'lucide-react';
 import BottomNav from './BottomNav';
+import { Button } from './ui/button';
 
 const AppHeader = () => (
   <header className="sticky top-0 z-40 w-full border-b bg-background/80 backdrop-blur-sm">
@@ -19,12 +23,23 @@ const AppHeader = () => (
           <Bell className="h-5 w-5" />
           <span className="sr-only">Notifications</span>
         </Link>
+         <Button asChild variant="outline" size="sm">
+            <Link href="/login">Login</Link>
+        </Button>
       </div>
     </div>
   </header>
 );
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname();
+  const noLayoutPages = ['/login', '/signup'];
+  const showLayout = !noLayoutPages.includes(pathname);
+
+  if (!showLayout) {
+    return <>{children}</>;
+  }
+
   return (
     <div className="relative flex min-h-screen w-full flex-col">
       <AppHeader />
