@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
@@ -15,6 +15,7 @@ import { Button } from '@/components/ui/button';
 import { Calendar, Clock, School, Check } from 'lucide-react';
 import { Timestamp } from 'firebase/firestore';
 import { format } from 'date-fns';
+import { Skeleton } from './ui/skeleton';
 
 
 type EventCardProps = {
@@ -27,12 +28,19 @@ export default function EventCard({ event }: EventCardProps) {
   const { user } = useUser();
   const firestore = useFirestore();
   const [isRegistering, setIsRegistering] = useState(false);
+  const [formattedDate, setFormattedDate] = useState({ date: '', time: '' });
 
   const isRegistered = user?.profile?.eventsRegistered?.includes(event.id);
   
-  const eventDate = (event.datetime as Timestamp)?.toDate();
-  const date = eventDate ? format(eventDate, 'MMM d, yyyy') : 'Date not set';
-  const time = eventDate ? format(eventDate, 'p') : 'Time not set';
+  useEffect(() => {
+    const eventDate = (event.datetime as Timestamp)?.toDate();
+    if (eventDate) {
+      setFormattedDate({
+        date: format(eventDate, 'MMM d, yyyy'),
+        time: format(eventDate, 'p'),
+      });
+    }
+  }, [event.datetime]);
 
 
   const handleRegisterClick = async (e: React.MouseEvent) => {
@@ -98,11 +106,11 @@ export default function EventCard({ event }: EventCardProps) {
         <div className="mt-3 text-sm text-muted-foreground space-y-1.5">
           <div className="flex items-center gap-2">
             <Calendar className="w-4 h-4 text-primary" />
-            <span>{date}</span>
+            {formattedDate.date ? <span>{formattedDate.date}</span> : <Skeleton className="h-4 w-24" />}
           </div>
           <div className="flex items-center gap-2">
             <Clock className="w-4 h-4 text-primary" />
-            <span>{time}</span>
+             {formattedDate.time ? <span>{formattedDate.time}</span> : <Skeleton className="h-4 w-16" />}
           </div>
           {event.collegeName && (
             <div className="flex items-center gap-2">

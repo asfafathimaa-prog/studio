@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Image from 'next/image';
 import { useRouter, notFound, useParams } from 'next/navigation';
 import { useUser, useFirestore, useDoc } from '@/firebase';
@@ -27,6 +27,18 @@ const EventDetailsPage = () => {
   const { user } = useUser();
   const firestore = useFirestore();
   const [isRegistering, setIsRegistering] = useState(false);
+  const [formattedDate, setFormattedDate] = useState({ date: '', time: '' });
+
+  useEffect(() => {
+    if (event?.datetime) {
+      const eventDate = (event.datetime as Timestamp).toDate();
+      setFormattedDate({
+        date: format(eventDate, 'PPP'),
+        time: format(eventDate, 'p'),
+      });
+    }
+  }, [event]);
+
 
   if (eventLoading) {
     return (
@@ -48,10 +60,6 @@ const EventDetailsPage = () => {
   if (!event) {
     notFound();
   }
-  
-  const eventDate = (event.datetime as Timestamp).toDate();
-  const date = format(eventDate, 'PPP');
-  const time = format(eventDate, 'p');
 
   const isRegistered = user?.profile?.eventsRegistered?.includes(event.id);
 
@@ -116,7 +124,11 @@ const EventDetailsPage = () => {
                     <Calendar className="w-5 h-5 mt-0.5 text-primary flex-shrink-0" />
                     <div>
                       <p className="font-semibold">Date & Time</p>
-                      <p className="text-muted-foreground">{date} at {time}</p>
+                       {formattedDate.date ? (
+                        <p className="text-muted-foreground">{formattedDate.date} at {formattedDate.time}</p>
+                      ) : (
+                        <Skeleton className="h-5 w-40" />
+                      )}
                     </div>
                   </div>
                   <div className="flex items-start gap-4">

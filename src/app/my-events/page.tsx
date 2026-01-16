@@ -127,10 +127,18 @@ function EventItem({ event, hasClash, isCompleted }: { event: Event, hasClash?: 
   const firestore = useFirestore();
   const { toast } = useToast();
   const [isCancelling, setIsCancelling] = useState(false);
+  const [formattedDate, setFormattedDate] = useState({ date: '', time: '' });
   
   const eventDate = (event.datetime as Timestamp).toDate();
-  const date = format(eventDate, 'PPP');
-  const time = format(eventDate, 'p');
+
+  useEffect(() => {
+    if (eventDate) {
+        setFormattedDate({
+            date: format(eventDate, 'PPP'),
+            time: format(eventDate, 'p'),
+        });
+    }
+  }, [eventDate]);
 
   const handleCancelRegistration = async () => {
     if (!user || !firestore) return;
@@ -171,7 +179,11 @@ function EventItem({ event, hasClash, isCompleted }: { event: Event, hasClash?: 
              <div className="text-sm text-muted-foreground mt-2 space-y-1">
               <div className="flex items-center gap-2">
                 <Calendar className="w-3.5 h-3.5" />
-                <span>{date} at {time}</span>
+                 {formattedDate.date ? (
+                  <span>{formattedDate.date} at {formattedDate.time}</span>
+                ) : (
+                  <Skeleton className="h-4 w-32" />
+                )}
               </div>
               <div className="flex items-center gap-2">
                 <Pin className="w-3.5 h-3.5" />
