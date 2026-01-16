@@ -17,7 +17,7 @@ function initializeFirebase() {
   // The UI on the login/signup pages will guide the user to configure Firebase.
   // We only initialize if the config is valid to prevent crashes.
   if (getApps().length === 0) {
-    if (firebaseConfig.apiKey && firebaseConfig.apiKey !== 'YOUR_API_KEY' && firebaseConfig.apiKey !== 'AIzaSyBPaCIOGaq6QncPKnmXj55q7cR0W7Ru0Bo') {
+    if (firebaseConfig.apiKey && firebaseConfig.apiKey !== 'YOUR_API_KEY') {
       firebaseApp = initializeApp(firebaseConfig);
       auth = getAuth(firebaseApp);
       firestore = getFirestore(firebaseApp);
