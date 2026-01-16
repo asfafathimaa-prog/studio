@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import Image from 'next/image';
-import { useRouter, notFound } from 'next/navigation';
+import { useRouter, notFound, useParams } from 'next/navigation';
 import * as data from '@/lib/data';
 import { useUser, useFirestore } from '@/firebase';
 import { useToast } from '@/hooks/use-toast';
@@ -21,7 +21,8 @@ type EventDetailsPageProps = {
   };
 };
 
-const EventDetailsPage = ({ params }: EventDetailsPageProps) => {
+const EventDetailsPage = ({ params: propsParams }: EventDetailsPageProps) => {
+  const params = useParams();
   const event = data.events.find(e => e.id === params.id);
   const router = useRouter();
   const { toast } = useToast();
