@@ -50,13 +50,13 @@ export const userInterests: UserInterest[] = [
 ];
 
 // Using static dates to prevent hydration errors.
-// These dates are set in the future relative to the time of writing.
-// If you are seeing these in the "Completed" tab, update them to a future date.
 const getFutureDate = (days: number): Date => {
-  const date = new Date();
+  const date = new Date('2025-08-01T12:00:00.000Z'); // Static base date
   date.setDate(date.getDate() + days);
   return date;
 }
+
+const staticCreatedAt = Timestamp.fromDate(new Date('2025-07-20T12:00:00.000Z'));
 
 export const mockEvents = [
   {
@@ -72,7 +72,7 @@ export const mockEvents = [
     collegeId: 'tkmce',
     collegeName: 'TKM College of Engineering',
     createdBy: 'mock-user',
-    createdAt: Timestamp.now(),
+    createdAt: staticCreatedAt,
     registeredCount: 120,
     status: 'published' as const,
     registrationInfo: 'Register on Luma: luma.example.com/gdg-android',
@@ -90,7 +90,7 @@ export const mockEvents = [
     collegeId: 'cet',
     collegeName: 'College of Engineering, Trivandrum',
     createdBy: 'mock-user',
-    createdAt: Timestamp.now(),
+    createdAt: staticCreatedAt,
     registeredCount: 85,
     status: 'published' as const,
     registrationInfo: 'Walk-in registrations available.',
@@ -108,7 +108,7 @@ export const mockEvents = [
     collegeId: 'rit',
     collegeName: 'Rajiv Gandhi Institute of Technology, Kottayam',
     createdBy: 'mock-user',
-    createdAt: Timestamp.now(),
+    createdAt: staticCreatedAt,
     registeredCount: 250,
     status: 'published' as const,
     registrationInfo: 'meet.google.com/example',
@@ -126,7 +126,7 @@ export const mockEvents = [
     collegeId: 'mec',
     collegeName: 'Model Engineering College, Thrikkakara',
     createdBy: 'mock-user',
-    createdAt: Timestamp.now(),
+    createdAt: staticCreatedAt,
     registeredCount: 60,
     status: 'published' as const,
     registrationInfo: 'Limited seats. Register now!',
