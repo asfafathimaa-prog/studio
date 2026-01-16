@@ -9,7 +9,7 @@ import { useUser, useCollection } from '@/firebase';
 import { recommendEvents } from '@/ai/flows/smart-event-recommendations';
 import type { Event } from '@/lib/types';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Timestamp } from 'firebase/firestore';
+import { Timestamp, where, orderBy } from 'firebase/firestore';
 
 export default function Home() {
   const { user } = useUser();
@@ -19,20 +19,26 @@ export default function Home() {
     club: 'all',
   });
 
-  // Fetch all events once for recommendations, filters, and display.
-  const { data: allEvents, loading: allEventsLoading } = useCollection<Event>('events');
+  // Fetch all published events, sorted by date.
+  // This is more efficient as it doesn't fetch drafts or cancelled events.
+  const { data: allPublishedEvents, loading: allEventsLoading } = useCollection<Event>('events', {
+    constraints: [
+      where('status', '==', 'published'),
+      orderBy('datetime', 'asc')
+    ]
+  });
 
   const [recommendedEvents, setRecommendedEvents] = useState<Event[]>([]);
   const [isRecommending, setIsRecommending] = useState(false);
 
   useEffect(() => {
     const getRecommendations = async () => {
-      if (user?.profile?.interests && user.profile.interests.length > 0 && allEvents) {
+      if (user?.profile?.interests && user.profile.interests.length > 0 && allPublishedEvents) {
         setIsRecommending(true);
         try {
-          const upcomingEventsForAI = allEvents.filter(e => (e.datetime as Timestamp).toDate() > new Date());
+          const upcomingEventsForAI = allPublishedEvents.filter(e => (e.datetime as Timestamp).toDate() > new Date());
           const pastEventIds = new Set(user.profile?.eventsAttended || []);
-          const pastEvents = allEvents.filter(e => pastEventIds.has(e.id));
+          const pastEvents = allPublishedEvents.filter(e => pastEventIds.has(e.id));
           
           const interestNames = user.profile.interests;
 
@@ -54,35 +60,35 @@ export default function Home() {
       }
     };
 
-    if (allEvents) {
+    if (allPublishedEvents) {
         getRecommendations();
     }
-  }, [user, allEvents]);
+  }, [user, allPublishedEvents]);
   
   const clubs = useMemo(() => {
-    if (!allEvents) return [];
-    const allClubs = allEvents.map(event => event.organizer);
+    if (!allPublishedEvents) return [];
+    const allClubs = allPublishedEvents.map(event => event.organizer);
     return [...new Set(allClubs)];
-  }, [allEvents]);
+  }, [allPublishedEvents]);
 
   const upcomingEvents = useMemo(() => {
-    if (!allEvents) return [];
+    if (!allPublishedEvents) return [];
     const now = new Date();
-    return allEvents
+    return allPublishedEvents
       .filter(event => {
         const eventDate = (event.datetime as Timestamp)?.toDate();
         if (!eventDate) return false;
 
-        const isPublished = event.status === 'published';
+        // isPublished check is no longer needed here, but we still need to check if it's upcoming
         const isUpcoming = eventDate >= now;
         const categoryMatch = filters.category === 'all' || event.category === filters.category;
         const collegeMatch = filters.college === 'all' || event.collegeName === filters.college;
         const clubMatch = filters.club === 'all' || event.organizer === filters.club;
 
-        return isPublished && isUpcoming && categoryMatch && collegeMatch && clubMatch;
-      })
-      .sort((a, b) => (a.datetime as Timestamp).toMillis() - (b.datetime as Timestamp).toMillis());
-  }, [allEvents, filters]);
+        return isUpcoming && categoryMatch && collegeMatch && clubMatch;
+      });
+      // Sorting is also handled by the Firestore query.
+  }, [allPublishedEvents, filters]);
 
 
   const recommendedEventIds = useMemo(() => new Set(recommendedEvents.map(e => e.id)), [recommendedEvents]);
