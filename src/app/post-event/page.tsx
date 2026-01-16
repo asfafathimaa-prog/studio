@@ -130,7 +130,8 @@ export default function PostEventPage() {
           tags: values.tags.split(',').map(tag => tag.trim()),
           posterUrl,
           collegeName: user.profile.college,
-          collegeId: slugify(user.profile.college)
+          collegeId: slugify(user.profile.college),
+          status: 'published' as const,
       };
       
       const docRef = await addEvent(firestore, user.uid, eventData);

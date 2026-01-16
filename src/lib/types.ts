@@ -17,6 +17,7 @@ export type Event = {
   createdBy: string;
   createdAt: Timestamp;
   registeredCount: number;
+  status: 'published' | 'draft' | 'cancelled';
   recommendationType?: 'recommended' | 'popular';
 };
 

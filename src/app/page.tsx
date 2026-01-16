@@ -9,7 +9,7 @@ import { useUser, useCollection } from '@/firebase';
 import { recommendEvents } from '@/ai/flows/smart-event-recommendations';
 import type { Event } from '@/lib/types';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Timestamp } from 'firebase/firestore';
+import { Timestamp, where, orderBy } from 'firebase/firestore';
 
 export default function Home() {
   const { user } = useUser();
@@ -19,27 +19,20 @@ export default function Home() {
     club: 'all',
   });
 
-  const { data: events, loading: eventsLoading } = useCollection<Event>('events');
+  // Fetch all events for AI recommendations and for deriving the list of clubs
+  const { data: allEvents, loading: allEventsLoading } = useCollection<Event>('events');
 
   const [recommendedEvents, setRecommendedEvents] = useState<Event[]>([]);
   const [isRecommending, setIsRecommending] = useState(false);
-  const [clientFilteredEvents, setClientFilteredEvents] = useState<Event[]>([]);
-  const [isClient, setIsClient] = useState(false);
-
-  useEffect(() => {
-    // This ensures client-side-only logic runs after hydration.
-    setIsClient(true);
-  }, []);
-
 
   useEffect(() => {
     const getRecommendations = async () => {
-      if (isClient && user?.profile?.interests && user.profile.interests.length > 0 && events) {
+      if (user?.profile?.interests && user.profile.interests.length > 0 && allEvents) {
         setIsRecommending(true);
         try {
-          const upcomingEvents = events.filter(e => (e.datetime as Timestamp).toDate() > new Date());
+          const upcomingEvents = allEvents.filter(e => (e.datetime as Timestamp).toDate() > new Date());
           const pastEventIds = new Set(user.profile?.eventsAttended || []);
-          const pastEvents = events.filter(e => pastEventIds.has(e.id));
+          const pastEvents = allEvents.filter(e => pastEventIds.has(e.id));
           
           const interestNames = user.profile.interests;
 
@@ -62,34 +55,44 @@ export default function Home() {
     };
 
     getRecommendations();
-  }, [user, events, isClient]);
-
-  const clubs = useMemo(() => {
-    if (!events) return [];
-    const allClubs = events.map(event => event.organizer);
-    return [...new Set(allClubs)];
-  }, [events]);
-
-  useEffect(() => {
-    if (isClient && events) {
-        const recommendedEventIds = new Set(recommendedEvents.map(e => e.id));
-        const now = new Date();
-        const filtered = events.filter(event => {
-          if (recommendedEventIds.has(event.id)) return false;
-          
-          const eventDate = (event.datetime as Timestamp).toDate();
-          if (eventDate < now) return false;
-    
-          const categoryMatch = filters.category === 'all' || event.category === filters.category;
-          const collegeMatch = filters.college === 'all' || event.collegeName === filters.college;
-          const clubMatch = filters.club === 'all' || event.organizer === filters.club;
-          return categoryMatch && collegeMatch && clubMatch;
-        });
-        setClientFilteredEvents(filtered);
-    }
-  }, [filters, events, recommendedEvents, isClient]);
+  }, [user, allEvents]);
   
-  const filteredEvents = isClient ? clientFilteredEvents : [];
+  const clubs = useMemo(() => {
+    if (!allEvents) return [];
+    const allClubs = allEvents.map(event => event.organizer);
+    return [...new Set(allClubs)];
+  }, [allEvents]);
+
+  const queryConstraints = useMemo(() => {
+    const constraints: any[] = [
+        where('status', '==', 'published'),
+        where('datetime', '>=', new Date()),
+        orderBy('datetime', 'asc'),
+    ];
+    if (filters.category !== 'all') {
+        constraints.push(where('category', '==', filters.category));
+    }
+    if (filters.college !== 'all') {
+        constraints.push(where('collegeName', '==', filters.college));
+    }
+    if (filters.club !== 'all') {
+        constraints.push(where('organizer', '==', filters.club));
+    }
+    return constraints;
+  }, [filters]);
+
+  const { data: upcomingEvents, loading: eventsLoading } = useCollection<Event>('events', {
+    constraints: queryConstraints,
+  });
+
+  const recommendedEventIds = useMemo(() => new Set(recommendedEvents.map(e => e.id)), [recommendedEvents]);
+
+  const filteredEvents = useMemo(() => {
+    if (!upcomingEvents) return [];
+    return upcomingEvents.filter(event => !recommendedEventIds.has(event.id));
+  }, [upcomingEvents, recommendedEventIds]);
+
+  const isLoading = eventsLoading || allEventsLoading;
 
   return (
     <div className="container mx-auto sm:px-4 py-6">
@@ -130,7 +133,7 @@ export default function Home() {
         <h2 className="text-xl font-bold font-headline mb-4">
           Upcoming Events
         </h2>
-        {eventsLoading || !isClient ? (
+        {isLoading ? (
             <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
               <Skeleton className="h-80 w-full" />
               <Skeleton className="h-80 w-full" />
