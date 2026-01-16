@@ -2,22 +2,37 @@
 
 import { useState, useMemo } from 'react';
 import { format, isSameDay } from 'date-fns';
-import { events } from '@/lib/data';
+import { useCollection } from '@/firebase';
+import type { Event } from '@/lib/types';
+import { Timestamp } from 'firebase/firestore';
 import { Calendar } from '@/components/ui/calendar';
 import EventCard from '@/components/EventCard';
 import { Card } from '@/components/ui/card';
 import { ScrollArea } from '@/components/ui/scroll-area';
+import { Skeleton } from '@/components/ui/skeleton';
 
 export default function CalendarPage() {
   const [date, setDate] = useState<Date | undefined>(new Date());
+  const { data: events, loading: eventsLoading } = useCollection<Event>('events', { isCollectionGroup: true });
 
-  const eventsOnSelectedDate = events
-    .filter(event => date && isSameDay(event.datetime, date))
-    .sort((a, b) => a.datetime.getTime() - b.datetime.getTime());
+  const eventsOnSelectedDate = useMemo(() => {
+    if (!events || !date) return [];
+    return events
+      .filter(event => {
+        const eventDate = (event.datetime as Timestamp).toDate();
+        return isSameDay(eventDate, date);
+      })
+      .sort((a, b) => {
+        const dateA = (a.datetime as Timestamp).toDate().getTime();
+        const dateB = (b.datetime as Timestamp).toDate().getTime();
+        return dateA - dateB;
+      });
+  }, [events, date]);
   
   const eventDays = useMemo(() => {
-    return events.map(event => event.datetime);
-  }, []);
+    if (!events) return [];
+    return events.map(event => (event.datetime as Timestamp).toDate());
+  }, [events]);
 
   return (
     <div className="container py-6">
@@ -39,7 +54,12 @@ export default function CalendarPage() {
           <h2 className="text-xl font-bold font-headline">
             Events for {date ? format(date, 'PPP') : '...'}
           </h2>
-          {eventsOnSelectedDate.length > 0 ? (
+          {eventsLoading ? (
+            <div className="space-y-4 pr-4">
+              <Skeleton className="h-28 w-full" />
+              <Skeleton className="h-28 w-full" />
+            </div>
+          ) : eventsOnSelectedDate.length > 0 ? (
              <ScrollArea className="h-[60vh]">
                 <div className="space-y-4 pr-4">
                     {eventsOnSelectedDate.map(event => (

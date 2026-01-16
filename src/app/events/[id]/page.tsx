@@ -2,30 +2,58 @@
 
 import { useState } from 'react';
 import Image from 'next/image';
-import { useRouter, notFound, useParams } from 'next/navigation';
-import * as data from '@/lib/data';
-import { useUser, useFirestore } from '@/firebase';
+import { useRouter, notFound, useParams, useSearchParams } from 'next/navigation';
+import { useUser, useFirestore, useDoc } from '@/firebase';
 import { useToast } from '@/hooks/use-toast';
 import { registerForEvent, unregisterForEvent } from '@/firebase/events/service';
+import type { Event } from '@/lib/types';
+import { Timestamp } from 'firebase/firestore';
+import { format } from 'date-fns';
 
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
-import { Calendar, Clock, Pin, Users, Share2, MessageCircle, Check } from 'lucide-react';
+import { Calendar, Pin, Share2, Check } from 'lucide-react';
+import { Skeleton } from '@/components/ui/skeleton';
 
 const EventDetailsPage = () => {
   const params = useParams();
-  const event = data.events.find(e => e.id === params.id);
+  const searchParams = useSearchParams();
+  const eventId = params.id as string;
+  const collegeId = searchParams.get('collegeId');
+  
+  const { data: event, loading: eventLoading } = useDoc<Event>(collegeId ? `colleges/${collegeId}/events/${eventId}` : '');
+
   const router = useRouter();
   const { toast } = useToast();
   const { user } = useUser();
   const firestore = useFirestore();
   const [isRegistering, setIsRegistering] = useState(false);
 
+  if (eventLoading) {
+    return (
+      <div>
+        <Skeleton className="h-64 w-full" />
+        <div className="container -mt-16 relative pb-12">
+          <div className="max-w-3xl mx-auto">
+            <Card className="p-6 mb-6">
+              <Skeleton className="h-8 w-3/4 mx-auto" />
+              <Skeleton className="h-4 w-1/2 mx-auto mt-2" />
+            </Card>
+            <Skeleton className="h-40 w-full mt-6" />
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   if (!event) {
     notFound();
   }
+  
+  const eventDate = (event.datetime as Timestamp).toDate();
+  const date = format(eventDate, 'PPP');
+  const time = format(eventDate, 'p');
 
   const isRegistered = user?.profile?.eventsRegistered?.includes(event.id);
 
@@ -82,7 +110,7 @@ const EventDetailsPage = () => {
             </div>
           </Card>
 
-          <div className="grid md:grid-cols-2 gap-6">
+          <div className="grid md:grid-cols-1 gap-6">
             <Card>
               <CardContent className="p-6">
                 <div className="space-y-4 text-sm text-foreground">
@@ -90,7 +118,7 @@ const EventDetailsPage = () => {
                     <Calendar className="w-5 h-5 mt-0.5 text-primary flex-shrink-0" />
                     <div>
                       <p className="font-semibold">Date & Time</p>
-                      <p className="text-muted-foreground">{event.date} at {event.time}</p>
+                      <p className="text-muted-foreground">{date} at {time}</p>
                     </div>
                   </div>
                   <div className="flex items-start gap-4">
@@ -99,34 +127,6 @@ const EventDetailsPage = () => {
                       <p className="font-semibold">Venue</p>
                       <p className="text-muted-foreground">{event.venue}</p>
                     </div>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-
-            <Card>
-              <CardContent className="p-6">
-                <div className="flex items-start gap-4">
-                  <Users className="w-5 h-5 mt-0.5 text-primary flex-shrink-0" />
-                  <div>
-                    <p className="font-semibold">Who's Attending</p>
-                    {event.attendees.length > 0 ? (
-                      <div className="flex -space-x-2 mt-2">
-                        {event.attendees.slice(0, 5).map(attendee => (
-                          <Avatar key={attendee.name} className="border-2 border-background">
-                            <AvatarImage src={attendee.avatarUrl} data-ai-hint="person smiling" />
-                            <AvatarFallback>{attendee.name.charAt(0)}</AvatarFallback>
-                          </Avatar>
-                        ))}
-                        {event.attendees.length > 5 && (
-                          <Avatar className="border-2 border-background">
-                            <AvatarFallback>+{event.attendees.length - 5}</AvatarFallback>
-                          </Avatar>
-                        )}
-                      </div>
-                    ) : (
-                      <p className="text-muted-foreground text-sm mt-1">Be the first to join!</p>
-                    )}
                   </div>
                 </div>
               </CardContent>
@@ -140,7 +140,7 @@ const EventDetailsPage = () => {
             </CardContent>
           </Card>
           
-           <div className="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-4">
+           <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
               <Button size="lg" className="w-full" onClick={handleRegisterClick} disabled={isRegistering}>
                  {isRegistered ? (
                   <>
@@ -154,10 +154,6 @@ const EventDetailsPage = () => {
               <Button size="lg" variant="outline" className="w-full">
                 <Share2 className="mr-2 h-4 w-4" />
                 Share
-              </Button>
-              <Button size="lg" variant="outline" className="w-full">
-                <MessageCircle className="mr-2 h-4 w-4" />
-                Join Chat
               </Button>
           </div>
         </div>

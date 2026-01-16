@@ -1,22 +1,59 @@
+'use client';
+
 import Link from 'next/link';
 import Image from 'next/image';
-import { user, events } from '@/lib/data';
+import { useUser, useCollection, useFirestore } from '@/firebase';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
 import { Separator } from '@/components/ui/separator';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
-import { Bell, Calendar, Clock, Pin, AlertTriangle } from 'lucide-react';
+import { Bell, Calendar, Pin, AlertTriangle } from 'lucide-react';
 import Countdown from '@/components/Countdown';
 import type { Event } from '@/lib/types';
+import { Timestamp } from 'firebase/firestore';
+import { format } from 'date-fns';
+import { unregisterForEvent } from '@/firebase/events/service';
+import { useToast } from '@/hooks/use-toast';
+import { Skeleton } from '@/components/ui/skeleton';
+import { useRouter } from 'next/navigation';
+import { useState } from 'react';
 
 const MyEventsPage = () => {
-  const registeredEventIds = new Set(user.eventsRegistered);
-  const myEvents = events.filter(event => registeredEventIds.has(event.id));
+  const { user, loading: userLoading } = useUser();
+  const { data: allEvents, loading: eventsLoading } = useCollection<Event>('events', { isCollectionGroup: true });
+  const router = useRouter();
 
-  const upcomingEvents = myEvents.filter(event => !event.isCompleted).sort((a,b) => a.datetime.getTime() - b.datetime.getTime());
-  const completedEvents = myEvents.filter(event => event.isCompleted);
+  if (userLoading || eventsLoading) {
+    return (
+      <div className="container py-6">
+        <h1 className="text-3xl font-bold font-headline mb-6">My Events</h1>
+        <div className="space-y-4">
+          <Skeleton className="h-32 w-full" />
+          <Skeleton className="h-32 w-full" />
+          <Skeleton className="h-32 w-full" />
+        </div>
+      </div>
+    );
+  }
+
+  if (!user) {
+    router.push('/login');
+    return null;
+  }
+  
+  const registeredEventIds = new Set(user.profile?.eventsRegistered || []);
+  const myEvents = (allEvents || []).filter(event => registeredEventIds.has(event.id));
+
+  const now = new Date();
+  const upcomingEvents = myEvents
+    .filter(event => (event.datetime as Timestamp).toDate() > now)
+    .sort((a,b) => (a.datetime as Timestamp).toMillis() - (b.datetime as Timestamp).toMillis());
+    
+  const completedEvents = myEvents
+    .filter(event => (event.datetime as Timestamp).toDate() <= now)
+    .sort((a,b) => (b.datetime as Timestamp).toMillis() - (a.datetime as Timestamp).toMillis());
   
   const clashes = new Map<string, boolean>();
 
@@ -25,8 +62,10 @@ const MyEventsPage = () => {
     for (let j = i + 1; j < upcomingEvents.length; j++) {
       const eventA = upcomingEvents[i];
       const eventB = upcomingEvents[j];
-      const eventAEndTime = new Date(eventA.datetime.getTime() + 2 * 60 * 60 * 1000);
-      if (eventB.datetime < eventAEndTime) {
+      const eventADate = (eventA.datetime as Timestamp).toDate();
+      const eventAEndTime = new Date(eventADate.getTime() + 2 * 60 * 60 * 1000);
+      const eventBDate = (eventB.datetime as Timestamp).toDate();
+      if (eventBDate < eventAEndTime && eventBDate > eventADate) {
         clashes.set(eventA.id, true);
         clashes.set(eventB.id, true);
       }
@@ -47,7 +86,7 @@ const MyEventsPage = () => {
           <div className="space-y-6">
             {upcomingEvents.length > 0 ? (
               upcomingEvents.map(event => (
-                <EventItem key={event.id} event={event} hasClash={clashes.has(event.id)} />
+                <EventItem key={event.id} event={event} hasClash={clashes.has(event.id)} isCompleted={false} />
               ))
             ) : (
               <p className="text-muted-foreground text-center py-8">You have no upcoming events.</p>
@@ -58,7 +97,7 @@ const MyEventsPage = () => {
         <TabsContent value="completed" className="mt-6">
           <div className="space-y-6">
             {completedEvents.length > 0 ? (
-              completedEvents.map(event => <EventItem key={event.id} event={event} />)
+              completedEvents.map(event => <EventItem key={event.id} event={event} isCompleted={true} />)
             ) : (
               <p className="text-muted-foreground text-center py-8">You haven't attended any events yet.</p>
             )}
@@ -69,7 +108,33 @@ const MyEventsPage = () => {
   );
 };
 
-function EventItem({ event, hasClash }: { event: Event, hasClash?: boolean }) {
+function EventItem({ event, hasClash, isCompleted }: { event: Event, hasClash?: boolean, isCompleted: boolean }) {
+  const { user } = useUser();
+  const firestore = useFirestore();
+  const { toast } = useToast();
+  const [isCancelling, setIsCancelling] = useState(false);
+  
+  const eventDate = (event.datetime as Timestamp).toDate();
+  const date = format(eventDate, 'PPP');
+  const time = format(eventDate, 'p');
+
+  const handleCancelRegistration = async () => {
+    if (!user || !firestore) return;
+    setIsCancelling(true);
+    try {
+      await unregisterForEvent(firestore, user.uid, event.id);
+      toast({ title: "Successfully unregistered from the event." });
+    } catch (error) {
+      toast({
+        variant: 'destructive',
+        title: 'Cancellation failed',
+        description: 'Could not cancel your registration. Please try again.',
+      });
+    } finally {
+      setIsCancelling(false);
+    }
+  }
+
   return (
      <Card className="overflow-hidden">
       <CardContent className="p-4">
@@ -84,15 +149,15 @@ function EventItem({ event, hasClash }: { event: Event, hasClash?: boolean }) {
           />
           <div className="flex-1">
             <div className="flex justify-between items-start">
-              <Link href={`/events/${event.id}`}>
+              <Link href={`/events/${event.id}?collegeId=${event.collegeId}`}>
                 <h3 className="font-headline font-semibold leading-tight hover:underline">{event.name}</h3>
               </Link>
-              {!event.isCompleted && <Countdown targetDate={event.datetime} />}
+              {!isCompleted && <Countdown targetDate={eventDate} />}
             </div>
              <div className="text-sm text-muted-foreground mt-2 space-y-1">
               <div className="flex items-center gap-2">
                 <Calendar className="w-3.5 h-3.5" />
-                <span>{event.date} at {event.time}</span>
+                <span>{date} at {time}</span>
               </div>
               <div className="flex items-center gap-2">
                 <Pin className="w-3.5 h-3.5" />
@@ -101,7 +166,7 @@ function EventItem({ event, hasClash }: { event: Event, hasClash?: boolean }) {
             </div>
           </div>
         </div>
-        {!event.isCompleted && (
+        {!isCompleted && (
           <>
             <Separator className="my-4" />
             <div className="flex justify-between items-center">
@@ -122,7 +187,9 @@ function EventItem({ event, hasClash }: { event: Event, hasClash?: boolean }) {
                     </Tooltip>
                   </TooltipProvider>
                 )}
-                <Button variant="outline" size="sm">Cancel</Button>
+                <Button variant="outline" size="sm" onClick={handleCancelRegistration} disabled={isCancelling}>
+                  {isCancelling ? 'Cancelling...' : 'Cancel'}
+                </Button>
               </div>
             </div>
           </>
@@ -131,6 +198,5 @@ function EventItem({ event, hasClash }: { event: Event, hasClash?: boolean }) {
     </Card>
   );
 }
-
 
 export default MyEventsPage;
