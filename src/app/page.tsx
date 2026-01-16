@@ -21,19 +21,20 @@ export default function Home() {
     club: 'all',
   });
 
-  // Fetch all events and filter on the client. This avoids complex server-side queries
-  // that might require indexes that don't exist, which can cause permission errors.
+  // Fetch all events and filter on the client.
   const { data: allEvents, loading: allEventsLoading } = useCollection<Event>('events');
 
   const [recommendedEvents, setRecommendedEvents] = useState<Event[]>([]);
   const [isRecommending, setIsRecommending] = useState(false);
+  const [upcomingEvents, setUpcomingEvents] = useState<Event[]>([]);
 
   useEffect(() => {
     const getRecommendations = async () => {
       if (user?.profile?.interests && user.profile.interests.length > 0 && allEvents) {
         setIsRecommending(true);
         try {
-          const upcomingEventsForAI = allEvents.filter(e => (e.datetime as Timestamp).toDate() > new Date() && e.status === 'published');
+          const now = new Date();
+          const upcomingEventsForAI = allEvents.filter(e => (e.datetime as Timestamp).toDate() > now && e.status === 'published');
           const pastEventIds = new Set(user.profile?.eventsAttended || []);
           const pastEvents = allEvents.filter(e => pastEventIds.has(e.id));
           
@@ -70,10 +71,13 @@ export default function Home() {
     return [...new Set(allClubs)];
   }, [allEvents]);
 
-  const upcomingEvents = useMemo(() => {
-    if (!allEvents) return [];
+  useEffect(() => {
+    if (!allEvents) {
+      setUpcomingEvents([]);
+      return;
+    }
     const now = new Date();
-    return allEvents
+    const filtered = allEvents
       .filter(event => {
         const eventDate = (event.datetime as Timestamp)?.toDate();
         if (!eventDate) return false;
@@ -87,13 +91,13 @@ export default function Home() {
         return isPublished && isUpcoming && categoryMatch && collegeMatch && clubMatch;
       })
       .sort((a,b) => (a.datetime as Timestamp).toMillis() - (b.datetime as Timestamp).toMillis());
+    setUpcomingEvents(filtered);
   }, [allEvents, filters]);
 
 
   const recommendedEventIds = useMemo(() => new Set(recommendedEvents.map(e => e.id)), [recommendedEvents]);
 
   const filteredEvents = useMemo(() => {
-    if (!upcomingEvents) return [];
     return upcomingEvents.filter(event => !recommendedEventIds.has(event.id));
   }, [upcomingEvents, recommendedEventIds]);
 
