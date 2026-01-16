@@ -22,7 +22,7 @@ import { useState, useMemo, useEffect } from 'react';
 
 const MyEventsPage = () => {
   const { user, loading: userLoading } = useUser();
-  const { data: allEvents, loading: eventsLoading } = useCollection<Event>('events');
+  const { data: allEvents, loading: eventsLoading } = useCollection<Event>('events', { enabled: !!user });
   const router = useRouter();
   
   const [upcomingEvents, setUpcomingEvents] = useState<Event[]>([]);

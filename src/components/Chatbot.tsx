@@ -34,7 +34,9 @@ export default function Chatbot() {
   const [isLoading, setIsLoading] = useState(false);
   
   const { user } = useUser();
-  const { data: events, loading: eventsLoading } = useCollection<Event>('events');
+  const { data: events, loading: eventsLoading } = useCollection<Event>('events', {
+    enabled: !!user,
+  });
   const scrollAreaRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
