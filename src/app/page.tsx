@@ -1,14 +1,15 @@
 'use client';
 
 import { useState, useMemo, useEffect } from 'react';
-import { events, eventCategories, userInterests } from '@/lib/data';
+import { eventCategories } from '@/lib/data';
 import { ktuColleges } from '@/lib/colleges';
 import EventCard from '@/components/EventCard';
 import { EventFilters } from '@/components/EventFilters';
-import { useUser } from '@/firebase';
+import { useUser, useCollection } from '@/firebase';
 import { recommendEvents } from '@/ai/flows/smart-event-recommendations';
 import type { Event } from '@/lib/types';
 import { Skeleton } from '@/components/ui/skeleton';
+import { Timestamp } from 'firebase/firestore';
 
 export default function Home() {
   const { user } = useUser();
@@ -18,20 +19,21 @@ export default function Home() {
     club: 'all',
   });
 
+  const { data: events, loading: eventsLoading } = useCollection<Event>('events', { isCollectionGroup: true });
+
   const [recommendedEvents, setRecommendedEvents] = useState<Event[]>([]);
   const [isRecommending, setIsRecommending] = useState(false);
 
   useEffect(() => {
     const getRecommendations = async () => {
-      if (user?.profile?.interests && user.profile.interests.length > 0) {
+      if (user?.profile?.interests && user.profile.interests.length > 0 && events) {
         setIsRecommending(true);
         try {
-          const upcomingEvents = events.filter(e => !e.isCompleted);
-          const pastEvents = events.filter(e => user.profile?.eventsAttended?.includes(e.id));
+          const upcomingEvents = events.filter(e => (e.datetime as Timestamp).toDate() > new Date());
+          const pastEventIds = new Set(user.profile?.eventsAttended || []);
+          const pastEvents = events.filter(e => pastEventIds.has(e.id));
           
-          const interestNames = user.profile.interests.map(interestId => {
-            return userInterests.find(i => i.id === interestId)?.name || interestId;
-          });
+          const interestNames = user.profile.interests;
 
           const { recommendedEvents: recommendedEventIds } = await recommendEvents({
             interests: interestNames,
@@ -45,7 +47,6 @@ export default function Home() {
           }
         } catch (error) {
           console.error("Failed to get event recommendations:", error);
-          // Fail silently without showing an error to the user
         } finally {
           setIsRecommending(false);
         }
@@ -53,24 +54,30 @@ export default function Home() {
     };
 
     getRecommendations();
-  }, [user]);
+  }, [user, events]);
 
   const clubs = useMemo(() => {
+    if (!events) return [];
     const allClubs = events.map(event => event.organizer);
     return [...new Set(allClubs)];
-  }, []);
+  }, [events]);
 
   const filteredEvents = useMemo(() => {
+    if (!events) return [];
     const recommendedEventIds = new Set(recommendedEvents.map(e => e.id));
+    const now = new Date();
     return events.filter(event => {
-      if (recommendedEventIds.has(event.id)) return false; // Exclude recommended events
+      if (recommendedEventIds.has(event.id)) return false;
+      
+      const eventDate = (event.datetime as Timestamp).toDate();
+      if (eventDate < now) return false;
 
       const categoryMatch = filters.category === 'all' || event.category === filters.category;
-      const collegeMatch = filters.college === 'all' || event.college === filters.college;
+      const collegeMatch = filters.college === 'all' || event.collegeName === filters.college;
       const clubMatch = filters.club === 'all' || event.organizer === filters.club;
-      return categoryMatch && collegeMatch && clubMatch && !event.isCompleted;
+      return categoryMatch && collegeMatch && clubMatch;
     });
-  }, [filters, recommendedEvents]);
+  }, [filters, events, recommendedEvents]);
 
   return (
     <div className="container mx-auto sm:px-4 py-6">
@@ -100,7 +107,7 @@ export default function Home() {
               ))}
             </div>
           ) : (
-            <p className="text-muted-foreground text-center py-4">
+            !isRecommending && <p className="text-muted-foreground text-center py-4">
               Select some interests in your profile to get recommendations!
             </p>
           )}
@@ -109,9 +116,15 @@ export default function Home() {
 
       <section className="px-4">
         <h2 className="text-xl font-bold font-headline mb-4">
-          {filteredEvents.length > 0 ? 'Upcoming Events' : 'No Events Found'}
+          Upcoming Events
         </h2>
-        {filteredEvents.length > 0 ? (
+        {eventsLoading ? (
+            <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+              <Skeleton className="h-80 w-full" />
+              <Skeleton className="h-80 w-full" />
+              <Skeleton className="h-80 w-full" />
+          </div>
+        ) : filteredEvents.length > 0 ? (
           <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
             {filteredEvents.map((event) => (
               <EventCard key={event.id} event={event} />
@@ -119,7 +132,7 @@ export default function Home() {
           </div>
         ) : (
           <p className="text-muted-foreground text-center py-8">
-            Try adjusting your filters to find more events.
+            No upcoming events match your filters.
           </p>
         )}
       </section>

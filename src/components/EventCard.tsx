@@ -13,6 +13,9 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Calendar, Clock, School, Check } from 'lucide-react';
+import { Timestamp } from 'firebase/firestore';
+import { format } from 'date-fns';
+
 
 type EventCardProps = {
   event: Event;
@@ -26,6 +29,11 @@ export default function EventCard({ event }: EventCardProps) {
   const [isRegistering, setIsRegistering] = useState(false);
 
   const isRegistered = user?.profile?.eventsRegistered?.includes(event.id);
+  
+  const eventDate = (event.datetime as Timestamp)?.toDate();
+  const date = eventDate ? format(eventDate, 'MMM d, yyyy') : 'Date not set';
+  const time = eventDate ? format(eventDate, 'p') : 'Time not set';
+
 
   const handleRegisterClick = async (e: React.MouseEvent) => {
     e.preventDefault(); // Prevent navigating to event details page
@@ -58,7 +66,7 @@ export default function EventCard({ event }: EventCardProps) {
 
   return (
     <Card className="overflow-hidden transition-all hover:shadow-lg">
-      <Link href={`/events/${event.id}`} className="block">
+      <Link href={`/events/${event.id}?collegeId=${event.collegeId}`} className="block">
         <div className="relative">
           <Image
             src={event.posterUrl}
@@ -79,7 +87,7 @@ export default function EventCard({ event }: EventCardProps) {
         </div>
       </Link>
       <CardContent className="p-4">
-        <Link href={`/events/${event.id}`}>
+        <Link href={`/events/${event.id}?collegeId=${event.collegeId}`}>
           <h3 className="font-headline text-lg font-semibold leading-tight truncate hover:underline">
             {event.name}
           </h3>
@@ -90,16 +98,16 @@ export default function EventCard({ event }: EventCardProps) {
         <div className="mt-3 text-sm text-muted-foreground space-y-1.5">
           <div className="flex items-center gap-2">
             <Calendar className="w-4 h-4 text-primary" />
-            <span>{event.date}</span>
+            <span>{date}</span>
           </div>
           <div className="flex items-center gap-2">
             <Clock className="w-4 h-4 text-primary" />
-            <span>{event.time}</span>
+            <span>{time}</span>
           </div>
-          {event.college && (
+          {event.collegeName && (
             <div className="flex items-center gap-2">
               <School className="w-4 h-4 text-primary" />
-              <span className="truncate">{event.college}</span>
+              <span className="truncate">{event.collegeName}</span>
             </div>
           )}
         </div>
@@ -110,7 +118,7 @@ export default function EventCard({ event }: EventCardProps) {
         </div>
         <div className="mt-4 flex items-center gap-4">
           <Button asChild className="flex-1">
-            <Link href={`/events/${event.id}`}>View Details</Link>
+            <Link href={`/events/${event.id}?collegeId=${event.collegeId}`}>View Details</Link>
           </Button>
           <Button
             variant={isRegistered ? 'secondary' : 'outline'}

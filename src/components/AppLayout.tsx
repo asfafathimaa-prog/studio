@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { Search, Bell, LogOut, Triangle } from 'lucide-react';
+import { Search, Bell, LogOut, Triangle, PlusCircle } from 'lucide-react';
 import BottomNav from './BottomNav';
 import { Button } from './ui/button';
 import { useUser } from '@/firebase';
@@ -15,7 +15,6 @@ const navItems = [
   { href: '/', label: 'Home' },
   { href: '/calendar', label: 'Calendar' },
   { href: '/my-events', label: 'My Events' },
-  { href: '/profile', label: 'Profile' },
 ];
 
 const AppHeader = () => {
@@ -50,6 +49,18 @@ const AppHeader = () => {
               {item.label}
             </Link>
           ))}
+           {user && (
+             <Link
+              href="/post-event"
+              className={cn(
+                'transition-colors hover:text-primary flex items-center',
+                pathname === "/post-event" ? 'text-primary' : 'text-muted-foreground'
+              )}
+            >
+              <PlusCircle className="mr-2 h-4 w-4" />
+              Post Event
+            </Link>
+          )}
         </nav>
         <div className="flex flex-1 items-center justify-end space-x-2 sm:space-x-4">
           <button className="p-2 rounded-full hover:bg-accent/50 transition-colors">

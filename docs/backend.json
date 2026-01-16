@@ -58,6 +58,85 @@
         }
       },
       "required": ["uid", "name", "email"]
+    },
+    "Event": {
+      "title": "Event",
+      "description": "Represents a college event.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "The name of the event."
+        },
+        "category": {
+          "type": "string",
+          "description": "The category of the event.",
+          "enum": ["Tech", "Cultural", "Workshop", "Sports", "Fest"]
+        },
+        "description": {
+          "type": "string",
+          "description": "A detailed description of the event."
+        },
+        "datetime": {
+          "type": "string",
+          "format": "date-time",
+          "description": "The start date and time of the event."
+        },
+        "venue": {
+          "type": "string",
+          "description": "The location where the event will take place."
+        },
+        "organizer": {
+          "type": "string",
+          "description": "The club or department organizing the event."
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Descriptive tags for the event."
+        },
+        "posterUrl": {
+          "type": "string",
+          "format": "uri",
+          "description": "URL of the event's poster image."
+        },
+        "collegeId": {
+          "type": "string",
+          "description": "The unique ID for the college."
+        },
+        "collegeName": {
+          "type": "string",
+          "description": "The name of the college hosting the event."
+        },
+        "createdBy": {
+          "type": "string",
+          "description": "The UID of the user who created the event."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "The timestamp when the event was created."
+        },
+        "registeredCount": {
+          "type": "number",
+          "description": "The number of users registered for the event."
+        }
+      },
+      "required": [
+        "name",
+        "category",
+        "description",
+        "datetime",
+        "venue",
+        "organizer",
+        "posterUrl",
+        "collegeId",
+        "collegeName",
+        "createdBy",
+        "createdAt"
+      ]
     }
   },
   "auth": {
@@ -67,6 +146,10 @@
     "/users/{userId}": {
       "schema": { "$ref": "#/entities/UserProfile" },
       "description": "Stores user profile information. The document ID is the user's UID from Firebase Auth."
+    },
+    "/colleges/{collegeId}/events/{eventId}": {
+      "schema": { "$ref": "#/entities/Event" },
+      "description": "Stores events for a specific college. The document ID is the event ID."
     }
   }
 }

@@ -13,6 +13,7 @@ import {
   type Query,
   type DocumentData,
   type QueryConstraint,
+  collectionGroup,
 } from 'firebase/firestore';
 import { useFirestore } from '../provider';
 import { errorEmitter } from '../error-emitter';
@@ -20,10 +21,11 @@ import { FirestorePermissionError } from '../errors';
 
 interface UseCollectionOptions {
   constraints?: QueryConstraint[];
+  isCollectionGroup?: boolean;
 }
 
 export function useCollection<T = DocumentData>(
-  collectionPath: string,
+  path: string,
   options?: UseCollectionOptions
 ) {
   const firestore = useFirestore();
@@ -32,14 +34,20 @@ export function useCollection<T = DocumentData>(
   const [error, setError] = useState<Error | null>(null);
 
   const constraints = options?.constraints || [];
+  const isCollectionGroup = options?.isCollectionGroup || false;
 
   const queryMemo = useMemo(() => {
-    const collRef = collection(firestore, collectionPath);
-    return query(collRef, ...constraints);
+    if (!firestore) return null;
+    const ref = isCollectionGroup ? collectionGroup(firestore, path) : collection(firestore, path);
+    return query(ref, ...constraints);
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [firestore, collectionPath, JSON.stringify(constraints)]);
+  }, [firestore, path, JSON.stringify(constraints), isCollectionGroup]);
 
   useEffect(() => {
+    if (!queryMemo) {
+      setLoading(false);
+      return;
+    };
     setLoading(true);
 
     const unsubscribe = onSnapshot(
@@ -54,7 +62,7 @@ export function useCollection<T = DocumentData>(
       },
       (err) => {
         const permissionError = new FirestorePermissionError({
-          path: collectionPath,
+          path: path,
           operation: 'list'
         });
         errorEmitter.emit('permission-error', permissionError);
@@ -64,7 +72,7 @@ export function useCollection<T = DocumentData>(
     );
 
     return () => unsubscribe();
-  }, [queryMemo, collectionPath]);
+  }, [queryMemo, path]);
 
   return { data, loading, error };
 }

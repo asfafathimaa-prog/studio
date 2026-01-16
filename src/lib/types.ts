@@ -1,23 +1,23 @@
 import type { LucideIcon } from 'lucide-react';
 import type { User as FirebaseUser } from 'firebase/auth';
+import type { Timestamp } from 'firebase/firestore';
 
 export type Event = {
-  id: string;
+  id: string; // Document ID
   name: string;
-  date: string;
-  time: string;
-  datetime: Date;
-  organizer: string;
-  college?: string;
   category: string;
-  tags: string[];
-  recommendationType?: 'recommended' | 'popular';
-  posterUrl: string;
   description: string;
+  datetime: Timestamp;
   venue: string;
-  attendees: { name: string; avatarUrl: string }[];
-  registeredUsers: string[];
-  isCompleted: boolean;
+  organizer: string;
+  tags: string[];
+  posterUrl: string;
+  collegeId: string;
+  collegeName: string;
+  createdBy: string;
+  createdAt: Timestamp;
+  registeredCount: number;
+  recommendationType?: 'recommended' | 'popular';
 };
 
 export type User = {
