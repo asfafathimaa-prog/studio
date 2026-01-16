@@ -10,6 +10,7 @@ import {
 import { doc, setDoc, getDoc } from 'firebase/firestore';
 import { initializeFirebase } from '../';
 import type { UserProfile } from '@/lib/types';
+import { adminEmails } from '@/lib/admins';
 
 const { auth, firestore } = initializeFirebase();
 const provider = new GoogleAuthProvider();
@@ -19,9 +20,10 @@ export async function signInWithGoogle(): Promise<User> {
     const result = await signInWithPopup(auth, provider);
     const user = result.user;
 
-    // Create user profile in Firestore if it doesn't exist
     const userRef = doc(firestore, 'users', user.uid);
     const userSnap = await getDoc(userRef);
+
+    const isUserAdmin = user.email ? adminEmails.includes(user.email) : false;
 
     if (!userSnap.exists()) {
       const newUserProfile: UserProfile = {
@@ -35,9 +37,16 @@ export async function signInWithGoogle(): Promise<User> {
         interests: [],
         eventsRegistered: [],
         eventsAttended: [],
-        role: 'student',
+        role: isUserAdmin ? 'admin' : 'student',
       };
       await setDoc(userRef, newUserProfile);
+    } else {
+      // If user exists, check if their role needs to be updated
+      const userProfile = userSnap.data() as UserProfile;
+      const newRole = isUserAdmin ? 'admin' : userProfile.role === 'admin' ? 'student' : userProfile.role;
+      if (newRole !== userProfile.role) {
+         await setDoc(userRef, { role: newRole }, { merge: true });
+      }
     }
     
     return user;
@@ -52,6 +61,8 @@ export async function signUpWithEmail(email: string, password: string, profileDa
     const result = await createUserWithEmailAndPassword(auth, email, password);
     const user = result.user;
 
+    const isUserAdmin = adminEmails.includes(email);
+
     const newUserProfile: UserProfile = {
       uid: user.uid,
       name: profileData.name || 'New User',
@@ -63,7 +74,7 @@ export async function signUpWithEmail(email: string, password: string, profileDa
       interests: [],
       eventsRegistered: [],
       eventsAttended: [],
-      role: 'student',
+      role: isUserAdmin ? 'admin' : 'student',
     };
     await setDoc(doc(firestore, 'users', user.uid), newUserProfile);
     
@@ -77,7 +88,21 @@ export async function signUpWithEmail(email: string, password: string, profileDa
 export async function signInWithEmail(email: string, password: string): Promise<User> {
   try {
     const result = await signInWithEmailAndPassword(auth, email, password);
-    return result.user;
+    const user = result.user;
+    
+    // Also check and update role on email/password sign-in
+    const userRef = doc(firestore, 'users', user.uid);
+    const userSnap = await getDoc(userRef);
+    if(userSnap.exists()) {
+        const userProfile = userSnap.data() as UserProfile;
+        const isUserAdmin = user.email ? adminEmails.includes(user.email) : false;
+        const newRole = isUserAdmin ? 'admin' : userProfile.role === 'admin' ? 'student' : userProfile.role;
+        if (newRole !== userProfile.role) {
+            await setDoc(userRef, { role: newRole }, { merge: true });
+        }
+    }
+
+    return user;
   } catch (error) {
     console.error('Error during email sign-in:', error);
     throw error;
