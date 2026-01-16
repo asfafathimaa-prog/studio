@@ -22,12 +22,13 @@ import { useState, useMemo, useEffect } from 'react';
 
 const MyEventsPage = () => {
   const { user, loading: userLoading } = useUser();
-  const { data: allEvents, loading: eventsLoading } = useCollection<Event>('events', { enabled: !!user });
+  const { data: allEvents, loading: eventsLoading } = useCollection<Event>('events');
   const router = useRouter();
   
   const [upcomingEvents, setUpcomingEvents] = useState<Event[]>([]);
   const [completedEvents, setCompletedEvents] = useState<Event[]>([]);
   const [clashes, setClashes] = useState(new Map<string, boolean>());
+  const [isProcessing, setIsProcessing] = useState(true);
 
   const myEvents = useMemo(() => {
     if (!user || !allEvents) return [];
@@ -36,6 +37,10 @@ const MyEventsPage = () => {
   }, [user, allEvents]);
 
   useEffect(() => {
+    if (userLoading || eventsLoading) {
+      return; // Wait until all data is loaded
+    }
+    
     const now = new Date();
     const upcoming = myEvents
       .filter(event => (event.datetime as Timestamp).toDate() > now)
@@ -64,7 +69,8 @@ const MyEventsPage = () => {
       }
     }
     setClashes(detectedClashes);
-  }, [myEvents]);
+    setIsProcessing(false);
+  }, [myEvents, userLoading, eventsLoading]);
 
 
   if (userLoading || eventsLoading) {
@@ -85,6 +91,29 @@ const MyEventsPage = () => {
     return null;
   }
   
+  const renderTabContent = (isUpcoming: boolean) => {
+    const events = isUpcoming ? upcomingEvents : completedEvents;
+    const noEventsMessage = isUpcoming 
+      ? "You have no upcoming events." 
+      : "You haven't attended any events yet.";
+      
+    return (
+      <div className="space-y-6">
+        {events.length > 0 ? (
+          events.map(event => (
+            <EventItem 
+              key={event.id} 
+              event={event} 
+              hasClash={isUpcoming && clashes.has(event.id)} 
+              isCompleted={!isUpcoming} 
+            />
+          ))
+        ) : (
+          <p className="text-muted-foreground text-center py-8">{noEventsMessage}</p>
+        )}
+      </div>
+    );
+  }
 
   return (
     <div className="container py-6">
@@ -96,27 +125,22 @@ const MyEventsPage = () => {
           <TabsTrigger value="completed">Completed</TabsTrigger>
         </TabsList>
 
-        <TabsContent value="upcoming" className="mt-6">
-          <div className="space-y-6">
-            {upcomingEvents.length > 0 ? (
-              upcomingEvents.map(event => (
-                <EventItem key={event.id} event={event} hasClash={clashes.has(event.id)} isCompleted={false} />
-              ))
-            ) : (
-              <p className="text-muted-foreground text-center py-8">You have no upcoming events.</p>
-            )}
+        {isProcessing ? (
+          <div className="space-y-4 mt-6">
+            <Skeleton className="h-32 w-full" />
+            <Skeleton className="h-32 w-full" />
           </div>
-        </TabsContent>
+        ) : (
+          <>
+            <TabsContent value="upcoming" className="mt-6">
+              {renderTabContent(true)}
+            </TabsContent>
 
-        <TabsContent value="completed" className="mt-6">
-          <div className="space-y-6">
-            {completedEvents.length > 0 ? (
-              completedEvents.map(event => <EventItem key={event.id} event={event} isCompleted={true} />)
-            ) : (
-              <p className="text-muted-foreground text-center py-8">You haven't attended any events yet.</p>
-            )}
-          </div>
-        </TabsContent>
+            <TabsContent value="completed" className="mt-6">
+              {renderTabContent(false)}
+            </TabsContent>
+          </>
+        )}
       </Tabs>
     </div>
   );
