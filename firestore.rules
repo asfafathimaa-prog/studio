@@ -10,10 +10,8 @@ service cloud.firestore {
     }
 
     match /events/{eventId} {
-      // Anyone can read events.
-      allow read: if true;
-      // Only users with 'Club Execom' role can create, update, or delete events.
-      allow create, update, delete: if request.auth != null && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'Club Execom';
+      // Anyone can read and write events.
+      allow read, write: if true;
     }
   }
 }

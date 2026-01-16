@@ -37,11 +37,11 @@ export const unregisterForEvent = (firestore: Firestore, userId: string, eventId
 };
 
 
-export const addEvent = (firestore: Firestore, userId: string, eventData: any) => {
+export const addEvent = (firestore: Firestore, userId: string | undefined, eventData: any) => {
     const eventsCollectionRef = collection(firestore, 'events');
     const newEventData = {
         ...eventData,
-        createdBy: userId,
+        createdBy: userId || 'anonymous',
         createdAt: serverTimestamp(),
         registeredCount: 0
     };
@@ -52,7 +52,7 @@ export const addEvent = (firestore: Firestore, userId: string, eventData: any) =
                 path: `/events`,
                 operation: 'create',
                 requestResourceData: newEventData,
-                uid: userId
+                uid: userId || 'anonymous'
             });
             errorEmitter.emit('permission-error', permissionError);
             throw error;

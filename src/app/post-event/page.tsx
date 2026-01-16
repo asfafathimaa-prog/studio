@@ -17,14 +17,12 @@ import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { Calendar as CalendarIcon, ShieldAlert } from 'lucide-react';
+import { Calendar as CalendarIcon } from 'lucide-react';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Calendar } from '@/components/ui/calendar';
 import { cn } from '@/lib/utils';
 import { format } from 'date-fns';
 import { useToast } from '@/hooks/use-toast';
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import Link from 'next/link';
 
 const eventSchema = z.object({
   name: z.string().min(3, 'Event name must be at least 3 characters'),
@@ -40,7 +38,7 @@ const eventSchema = z.object({
 });
 
 export default function CreateEventPage() {
-  const { user, loading: userLoading } = useUser();
+  const { user } = useUser();
   const firestore = useFirestore();
   const storage = useStorage();
   const router = useRouter();
@@ -88,32 +86,6 @@ export default function CreateEventPage() {
     }
   };
 
-  if (userLoading) {
-    return <div className="container py-6">Loading...</div>;
-  }
-
-  if (!user) {
-    router.push('/login');
-    return null;
-  }
-  
-  if (user.profile?.role !== 'Club Execom') {
-    return (
-        <div className="container py-12">
-             <Alert variant="destructive" className="max-w-xl mx-auto">
-                <ShieldAlert className="h-4 w-4" />
-                <AlertTitle>Access Denied</AlertTitle>
-                <AlertDescription>
-                    You do not have permission to create events. This feature is restricted to the "Club Execom" role.
-                    <Button asChild variant="secondary" className="mt-4">
-                        <Link href="/">Back to Home</Link>
-                    </Button>
-                </AlertDescription>
-            </Alert>
-        </div>
-    )
-  }
-
   const onSubmit = async (values: z.infer<typeof eventSchema>) => {
     if (!firestore || !storage) {
       toast({
@@ -150,7 +122,7 @@ export default function CreateEventPage() {
           status: 'published' as const,
       };
       
-      await addEvent(firestore, user.uid, eventData);
+      await addEvent(firestore, user?.uid, eventData);
 
       toast({
         title: 'Event Published!',

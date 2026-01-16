@@ -50,8 +50,7 @@ const AppHeader = () => {
               {item.label}
             </Link>
           ))}
-           {user && user.profile?.role === 'Club Execom' && (
-             <Link
+           <Link
               href="/post-event"
               className={cn(
                 'transition-colors hover:text-primary flex items-center',
@@ -61,7 +60,6 @@ const AppHeader = () => {
               <PlusCircle className="mr-2 h-4 w-4" />
               Create Event
             </Link>
-          )}
         </nav>
         <div className="flex flex-1 items-center justify-end space-x-2 sm:space-x-4">
           <button className="p-2 rounded-full hover:bg-accent/50 transition-colors">
