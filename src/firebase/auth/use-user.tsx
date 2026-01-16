@@ -13,6 +13,11 @@ export function useUser() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    if (!auth || !firestore) {
+      setLoading(false);
+      return;
+    }
+
     const unsubscribe = onAuthStateChanged(auth, (authUser: FirebaseAuthUser | null) => {
       setLoading(true);
       if (authUser) {
