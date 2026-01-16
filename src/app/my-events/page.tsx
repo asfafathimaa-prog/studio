@@ -22,7 +22,7 @@ import { useState, useMemo, useEffect } from 'react';
 
 const MyEventsPage = () => {
   const { user, loading: userLoading } = useUser();
-  const { data: allEvents, loading: eventsLoading } = useCollection<Event>('events', { isCollectionGroup: true });
+  const { data: allEvents, loading: eventsLoading } = useCollection<Event>('events');
   const router = useRouter();
   
   const [upcomingEvents, setUpcomingEvents] = useState<Event[]>([]);
@@ -163,7 +163,7 @@ function EventItem({ event, hasClash, isCompleted }: { event: Event, hasClash?: 
           />
           <div className="flex-1">
             <div className="flex justify-between items-start">
-              <Link href={`/events/${event.id}?collegeId=${event.collegeId}`}>
+              <Link href={`/events/${event.id}`}>
                 <h3 className="font-headline font-semibold leading-tight hover:underline">{event.name}</h3>
               </Link>
               {!isCompleted && <Countdown targetDate={eventDate} />}

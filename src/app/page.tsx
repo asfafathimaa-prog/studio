@@ -19,7 +19,7 @@ export default function Home() {
     club: 'all',
   });
 
-  const { data: events, loading: eventsLoading } = useCollection<Event>('events', { isCollectionGroup: true });
+  const { data: events, loading: eventsLoading } = useCollection<Event>('events');
 
   const [recommendedEvents, setRecommendedEvents] = useState<Event[]>([]);
   const [isRecommending, setIsRecommending] = useState(false);

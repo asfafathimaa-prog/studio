@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import Image from 'next/image';
-import { useRouter, notFound, useParams, useSearchParams } from 'next/navigation';
+import { useRouter, notFound, useParams } from 'next/navigation';
 import { useUser, useFirestore, useDoc } from '@/firebase';
 import { useToast } from '@/hooks/use-toast';
 import { registerForEvent, unregisterForEvent } from '@/firebase/events/service';
@@ -18,11 +18,9 @@ import { Skeleton } from '@/components/ui/skeleton';
 
 const EventDetailsPage = () => {
   const params = useParams();
-  const searchParams = useSearchParams();
   const eventId = params.id as string;
-  const collegeId = searchParams.get('collegeId');
   
-  const { data: event, loading: eventLoading } = useDoc<Event>(collegeId ? `colleges/${collegeId}/events/${eventId}` : '');
+  const { data: event, loading: eventLoading } = useDoc<Event>(`events/${eventId}`);
 
   const router = useRouter();
   const { toast } = useToast();

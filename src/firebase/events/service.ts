@@ -37,11 +37,10 @@ export const unregisterForEvent = (firestore: Firestore, userId: string, eventId
 };
 
 
-export const addEvent = (firestore: Firestore, userId: string, collegeId: string, eventData: any) => {
-    const eventsCollectionRef = collection(firestore, 'colleges', collegeId, 'events');
+export const addEvent = (firestore: Firestore, userId: string, eventData: any) => {
+    const eventsCollectionRef = collection(firestore, 'events');
     const newEventData = {
         ...eventData,
-        collegeId: collegeId,
         createdBy: userId,
         createdAt: serverTimestamp(),
         registeredCount: 0
@@ -50,7 +49,7 @@ export const addEvent = (firestore: Firestore, userId: string, collegeId: string
     return addDoc(eventsCollectionRef, newEventData)
         .catch(error => {
             const permissionError = new FirestorePermissionError({
-                path: `/colleges/${collegeId}/events`,
+                path: `/events`,
                 operation: 'create',
                 requestResourceData: newEventData,
                 uid: userId

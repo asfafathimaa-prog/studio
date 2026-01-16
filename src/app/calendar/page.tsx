@@ -13,7 +13,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 
 export default function CalendarPage() {
   const [date, setDate] = useState<Date | undefined>(new Date());
-  const { data: events, loading: eventsLoading } = useCollection<Event>('events', { isCollectionGroup: true });
+  const { data: events, loading: eventsLoading } = useCollection<Event>('events');
 
   const eventsOnSelectedDate = useMemo(() => {
     if (!events || !date) return [];

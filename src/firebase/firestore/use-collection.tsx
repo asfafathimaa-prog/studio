@@ -21,7 +21,6 @@ import { FirestorePermissionError } from '../errors';
 
 interface UseCollectionOptions {
   constraints?: QueryConstraint[];
-  isCollectionGroup?: boolean;
 }
 
 export function useCollection<T = DocumentData>(
@@ -34,14 +33,13 @@ export function useCollection<T = DocumentData>(
   const [error, setError] = useState<Error | null>(null);
 
   const constraints = options?.constraints || [];
-  const isCollectionGroup = options?.isCollectionGroup || false;
 
   const queryMemo = useMemo(() => {
     if (!firestore) return null;
-    const ref = isCollectionGroup ? collectionGroup(firestore, path) : collection(firestore, path);
+    const ref = collection(firestore, path);
     return query(ref, ...constraints);
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [firestore, path, JSON.stringify(constraints), isCollectionGroup]);
+  }, [firestore, path, JSON.stringify(constraints)]);
 
   useEffect(() => {
     if (!queryMemo) {

@@ -147,9 +147,9 @@
       "schema": { "$ref": "#/entities/UserProfile" },
       "description": "Stores user profile information. The document ID is the user's UID from Firebase Auth."
     },
-    "/colleges/{collegeId}/events/{eventId}": {
+    "/events/{eventId}": {
       "schema": { "$ref": "#/entities/Event" },
-      "description": "Stores events for a specific college. The document ID is the event ID."
+      "description": "Stores all events in a single top-level collection."
     }
   }
 }

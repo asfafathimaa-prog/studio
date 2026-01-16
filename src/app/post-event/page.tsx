@@ -92,18 +92,18 @@ export default function PostEventPage() {
           organizer: values.organizer,
           tags: values.tags.split(',').map(tag => tag.trim()),
           posterUrl,
-          collegeName: user.profile.college
+          collegeName: user.profile.college,
+          collegeId: slugify(user.profile.college)
       };
       
-      const collegeId = slugify(user.profile.college);
-      const docRef = await addEvent(firestore, user.uid, collegeId, eventData);
+      const docRef = await addEvent(firestore, user.uid, eventData);
 
       toast({
         title: 'Event Posted!',
         description: 'Your event has been successfully published.',
       });
       
-      router.push(`/events/${docRef.id}?collegeId=${collegeId}`);
+      router.push(`/events/${docRef.id}`);
 
     } catch (error) {
         console.error("Error posting event:", error);

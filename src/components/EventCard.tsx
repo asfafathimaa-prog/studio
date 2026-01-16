@@ -66,7 +66,7 @@ export default function EventCard({ event }: EventCardProps) {
 
   return (
     <Card className="overflow-hidden transition-all hover:shadow-lg">
-      <Link href={`/events/${event.id}?collegeId=${event.collegeId}`} className="block">
+      <Link href={`/events/${event.id}`} className="block">
         <div className="relative">
           <Image
             src={event.posterUrl}
@@ -87,7 +87,7 @@ export default function EventCard({ event }: EventCardProps) {
         </div>
       </Link>
       <CardContent className="p-4">
-        <Link href={`/events/${event.id}?collegeId=${event.collegeId}`}>
+        <Link href={`/events/${event.id}`}>
           <h3 className="font-headline text-lg font-semibold leading-tight truncate hover:underline">
             {event.name}
           </h3>
@@ -118,7 +118,7 @@ export default function EventCard({ event }: EventCardProps) {
         </div>
         <div className="mt-4 flex items-center gap-4">
           <Button asChild className="flex-1">
-            <Link href={`/events/${event.id}?collegeId=${event.collegeId}`}>View Details</Link>
+            <Link href={`/events/${event.id}`}>View Details</Link>
           </Button>
           <Button
             variant={isRegistered ? 'secondary' : 'outline'}
