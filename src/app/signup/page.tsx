@@ -34,19 +34,24 @@ export default function SignupPage() {
       }
     } catch (error: any) {
       let title = "Google Sign-Up Failed";
-      let description = "Could not sign up with Google. Please try again.";
+      let description = "An unexpected error occurred. Please try again.";
+
       switch (error.code) {
         case 'auth/api-key-not-valid':
           title = "Firebase Configuration Error";
           description = "Your Firebase API Key is not valid. Please go to your Firebase project console, copy your project's web app configuration, and paste it into the `src/firebase/config.ts` file.";
           break;
         case 'auth/popup-closed-by-user':
+            description = "The sign-up popup was closed before completing. Please try again.";
+            break;
         case 'auth/unauthorized-domain':
         case 'auth/internal-error':
-            description = "Sign-up failed. This may be due to a configuration issue. Please ensure your Firebase project is set up correctly and the app's domain is authorized for authentication."
+            title = "Firebase Configuration Error";
+            description = "Your app's domain is not authorized. Please go to the Firebase Console > Authentication > Settings > Authorized domains, and add the domain you are using.";
             break;
         default:
-            description = "Could not sign up with Google. Please try again later.";
+            title = "Google Sign-Up Failed";
+            description = "Could not sign up with Google. This is often a configuration issue. Please check the following: \n1. Have you replaced the placeholder values in `src/firebase/config.ts`? \n2. Is the Google Sign-In provider enabled in your Firebase Console? \n3. Is your domain authorized in the Firebase Console?";
             break;
       }
       toast({
@@ -54,7 +59,7 @@ export default function SignupPage() {
         title: title,
         description: description,
       });
-      console.error(error);
+      console.error("Google Sign-Up Error:", error);
     }
   };
 
@@ -106,7 +111,7 @@ export default function SignupPage() {
         title: title,
         description: description,
       });
-      console.error(error);
+      console.error("Email Sign-Up Error:", error);
     } finally {
       setIsSigningUp(false);
     }
@@ -132,6 +137,7 @@ export default function SignupPage() {
                   required 
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
+                  suppressHydrationWarning
                 />
               </div>
               <div className="grid gap-2">
@@ -143,12 +149,13 @@ export default function SignupPage() {
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
+                  suppressHydrationWarning
                 />
               </div>
               <div className="grid gap-2">
                 <Label htmlFor="college">College</Label>
                   <Select required value={college} onValueChange={setCollege}>
-                      <SelectTrigger>
+                      <SelectTrigger suppressHydrationWarning>
                           <SelectValue placeholder="Select your college" />
                       </SelectTrigger>
                       <SelectContent className="max-h-60">
@@ -161,7 +168,7 @@ export default function SignupPage() {
               <div className="grid gap-2">
                   <Label htmlFor="year">Year of Study</Label>
                   <Select required value={year} onValueChange={setYear}>
-                      <SelectTrigger>
+                      <SelectTrigger suppressHydrationWarning>
                           <SelectValue placeholder="Select your year of study" />
                       </SelectTrigger>
                       <SelectContent>
@@ -180,12 +187,13 @@ export default function SignupPage() {
                   required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
+                  suppressHydrationWarning
                 />
               </div>
-              <Button type="submit" className="w-full" disabled={isSigningUp}>
+              <Button type="submit" className="w-full" disabled={isSigningUp} suppressHydrationWarning>
                 {isSigningUp ? 'Creating Account...' : 'Create an account'}
               </Button>
-              <Button variant="outline" className="w-full" onClick={handleGoogleSignIn} type="button">
+              <Button variant="outline" className="w-full" onClick={handleGoogleSignIn} type="button" suppressHydrationWarning>
                 <GoogleIcon />
                 <span className="ml-2">Sign up with Google</span>
               </Button>

@@ -27,19 +27,24 @@ export default function LoginPage() {
       }
     } catch (error: any) {
       let title = "Google Sign-In Failed";
-      let description = "Could not sign in with Google. Please try again.";
+      let description = "An unexpected error occurred. Please try again.";
+      
       switch (error.code) {
         case 'auth/api-key-not-valid':
           title = "Firebase Configuration Error";
           description = "Your Firebase API Key is not valid. Please go to your Firebase project console, copy your project's web app configuration, and paste it into the `src/firebase/config.ts` file.";
           break;
         case 'auth/popup-closed-by-user':
+          description = "The sign-in popup was closed before completing. Please try again.";
+          break;
         case 'auth/unauthorized-domain':
         case 'auth/internal-error':
-          description = "Sign-in failed. This may be due to a configuration issue. Please ensure your Firebase project is set up correctly and the app's domain is authorized for authentication.";
-          break;
+            title = "Firebase Configuration Error";
+            description = "Your app's domain is not authorized. Please go to the Firebase Console > Authentication > Settings > Authorized domains, and add the domain you are using.";
+            break;
         default:
-            description = "Could not sign in with Google. Please try again later.";
+            title = "Google Sign-In Failed";
+            description = "Could not sign in with Google. This is often a configuration issue. Please check the following: \n1. Have you replaced the placeholder values in `src/firebase/config.ts`? \n2. Is the Google Sign-In provider enabled in your Firebase Console? \n3. Is your domain authorized in the Firebase Console?";
             break;
       }
        toast({
@@ -47,7 +52,7 @@ export default function LoginPage() {
         title: title,
         description: description,
       });
-      console.error(error);
+      console.error("Google Sign-In Error:", error);
     }
   };
 
@@ -91,7 +96,7 @@ export default function LoginPage() {
         title: title,
         description: description,
       });
-      console.error(error);
+      console.error("Email Sign-In Error:", error);
     } finally {
       setIsLoggingIn(false);
     }
@@ -119,6 +124,7 @@ export default function LoginPage() {
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
+                  suppressHydrationWarning
                 />
               </div>
               <div className="grid gap-2">
@@ -134,12 +140,13 @@ export default function LoginPage() {
                   required 
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
+                  suppressHydrationWarning
                 />
               </div>
-              <Button type="submit" className="w-full" disabled={isLoggingIn}>
+              <Button type="submit" className="w-full" disabled={isLoggingIn} suppressHydrationWarning>
                 {isLoggingIn ? 'Logging in...' : 'Login'}
               </Button>
-              <Button variant="outline" className="w-full" onClick={handleGoogleSignIn} type="button">
+              <Button variant="outline" className="w-full" onClick={handleGoogleSignIn} type="button" suppressHydrationWarning>
                   <GoogleIcon />
                   <span className="ml-2">Sign in with Google</span>
               </Button>
