@@ -55,6 +55,11 @@
             "type": "string"
           },
           "description": "A list of event IDs the user has attended."
+        },
+        "role": {
+          "type": "string",
+          "description": "The user's role in the application.",
+          "enum": ["student", "Club Execom", "admin"]
         }
       },
       "required": ["uid", "name", "email"]
@@ -127,6 +132,10 @@
           "type": "string",
           "description": "The publishing status of the event.",
           "enum": ["published", "draft", "cancelled"]
+        },
+        "registrationInfo": {
+          "type": "string",
+          "description": "URL or instructions for event registration."
         }
       },
       "required": [
@@ -141,7 +150,8 @@
         "collegeName",
         "createdBy",
         "createdAt",
-        "status"
+        "status",
+        "registrationInfo"
       ]
     }
   },

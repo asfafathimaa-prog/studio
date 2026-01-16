@@ -35,6 +35,7 @@ export async function signInWithGoogle(): Promise<User> {
         interests: [],
         eventsRegistered: [],
         eventsAttended: [],
+        role: 'student',
       };
       await setDoc(userRef, newUserProfile);
     }
@@ -62,6 +63,7 @@ export async function signUpWithEmail(email: string, password: string, profileDa
       interests: [],
       eventsRegistered: [],
       eventsAttended: [],
+      role: 'student',
     };
     await setDoc(doc(firestore, 'users', user.uid), newUserProfile);
     

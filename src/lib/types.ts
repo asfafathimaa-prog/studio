@@ -18,6 +18,7 @@ export type Event = {
   createdAt: Timestamp;
   registeredCount: number;
   status: 'published' | 'draft' | 'cancelled';
+  registrationInfo: string;
   recommendationType?: 'recommended' | 'popular';
 };
 
@@ -45,6 +46,7 @@ export type UserProfile = {
   interests?: string[];
   eventsRegistered?: string[];
   eventsAttended?: string[];
+  role?: 'student' | 'Club Execom' | 'admin';
 };
 
 export type AppUser = FirebaseUser & {

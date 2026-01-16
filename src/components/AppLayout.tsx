@@ -49,7 +49,7 @@ const AppHeader = () => {
               {item.label}
             </Link>
           ))}
-           {user && (
+           {user && user.profile?.role === 'Club Execom' && (
              <Link
               href="/post-event"
               className={cn(
@@ -58,7 +58,7 @@ const AppHeader = () => {
               )}
             >
               <PlusCircle className="mr-2 h-4 w-4" />
-              Post Event
+              Create Event
             </Link>
           )}
         </nav>

@@ -16,8 +16,8 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Calendar as CalendarIcon } from 'lucide-react';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { Calendar as CalendarIcon, ShieldAlert } from 'lucide-react';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Calendar } from '@/components/ui/calendar';
 import { cn } from '@/lib/utils';
@@ -26,19 +26,20 @@ import { useToast } from '@/hooks/use-toast';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import Link from 'next/link';
 
-
 const eventSchema = z.object({
   name: z.string().min(3, 'Event name must be at least 3 characters'),
+  organizer: z.string().min(3, 'Club name is required'),
+  collegeName: z.string().min(3, 'College name is required'),
   category: z.string({ required_error: 'Please select a category' }),
-  description: z.string().min(10, 'Description must be at least 10 characters'),
   datetime: z.date({ required_error: 'Please select a date and time' }).refine(date => date > new Date(), 'Event date must be in the future'),
   venue: z.string().min(3, 'Venue is required'),
-  organizer: z.string().min(3, 'Organizer is required'),
+  description: z.string().min(10, 'Description must be at least 10 characters'),
+  registrationInfo: z.string().min(3, 'Registration details are required'),
   tags: z.string().min(3, 'Please add at least one tag'),
   poster: z.any().optional(),
 });
 
-export default function PostEventPage() {
+export default function CreateEventPage() {
   const { user, loading: userLoading } = useUser();
   const firestore = useFirestore();
   const storage = useStorage();
@@ -52,9 +53,11 @@ export default function PostEventPage() {
     resolver: zodResolver(eventSchema),
     defaultValues: {
       name: '',
+      organizer: '',
+      collegeName: user?.profile?.college || '',
       description: '',
       venue: '',
-      organizer: '',
+      registrationInfo: '',
       tags: '',
     },
   });
@@ -85,7 +88,6 @@ export default function PostEventPage() {
     }
   };
 
-
   if (userLoading) {
     return <div className="container py-6">Loading...</div>;
   }
@@ -95,15 +97,16 @@ export default function PostEventPage() {
     return null;
   }
   
-  if(!user.profile?.college) {
+  if (user.profile?.role !== 'Club Execom') {
     return (
         <div className="container py-12">
              <Alert variant="destructive" className="max-w-xl mx-auto">
-                <AlertTitle>Profile Incomplete</AlertTitle>
+                <ShieldAlert className="h-4 w-4" />
+                <AlertTitle>Access Denied</AlertTitle>
                 <AlertDescription>
-                    You must add your college to your profile before you can post an event.
-                    <Button asChild variant="link" className="p-0 h-auto ml-2">
-                        <Link href="/profile">Update Profile</Link>
+                    You do not have permission to create events. This feature is restricted to the "Club Execom" role.
+                    <Button asChild variant="secondary" className="mt-4">
+                        <Link href="/">Back to Home</Link>
                     </Button>
                 </AlertDescription>
             </Alert>
@@ -112,22 +115,12 @@ export default function PostEventPage() {
   }
 
   const onSubmit = async (values: z.infer<typeof eventSchema>) => {
-    if (!user.profile?.college) {
-      toast({
-        variant: 'destructive',
-        title: 'Profile Incomplete',
-        description: 'Please add your college to your profile before posting an event.',
-      });
-      return;
-    }
-    
     if (!firestore || !storage) {
       toast({
         variant: 'destructive',
         title: 'Firebase Not Ready',
         description: 'The connection to the database is not available. Please try again later.',
       });
-      console.error('Firestore or Storage service not available.');
       return;
     }
     
@@ -140,9 +133,7 @@ export default function PostEventPage() {
       return;
     }
 
-
     setIsSubmitting(true);
-
     try {
       const eventData = {
           name: values.name,
@@ -153,16 +144,17 @@ export default function PostEventPage() {
           organizer: values.organizer,
           tags: values.tags.split(',').map(tag => tag.trim()),
           posterUrl,
-          collegeName: user.profile.college,
-          collegeId: slugify(user.profile.college),
+          collegeName: values.collegeName,
+          collegeId: slugify(values.collegeName),
+          registrationInfo: values.registrationInfo,
           status: 'published' as const,
       };
       
       await addEvent(firestore, user.uid, eventData);
 
       toast({
-        title: 'Event Posted!',
-        description: 'Your event has been successfully published.',
+        title: 'Event Published!',
+        description: 'Your event has been successfully created.',
       });
       
       router.push('/');
@@ -181,9 +173,10 @@ export default function PostEventPage() {
 
   return (
     <div className="container py-6">
-      <Card className="max-w-2xl mx-auto">
+      <Card className="max-w-3xl mx-auto">
         <CardHeader>
-          <CardTitle className="text-2xl font-headline">Post a New Event</CardTitle>
+          <CardTitle className="text-2xl font-headline">Create a New Event</CardTitle>
+          <CardDescription>Fill out the details below to publish your event to the app.</CardDescription>
         </CardHeader>
         <CardContent>
           <Form {...form}>
@@ -193,7 +186,7 @@ export default function PostEventPage() {
                 name="name"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Event Name</FormLabel>
+                    <FormLabel>Event Title</FormLabel>
                     <FormControl>
                       <Input placeholder="e.g., InnovateAI Hackathon" {...field} />
                     </FormControl>
@@ -205,78 +198,78 @@ export default function PostEventPage() {
               <div className="grid md:grid-cols-2 gap-6">
                  <FormField
                     control={form.control}
-                    name="category"
-                    render={({ field }) => (
-                    <FormItem>
-                        <FormLabel>Category</FormLabel>
-                        <Select onValueChange={field.onChange} defaultValue={field.value}>
-                        <FormControl>
-                            <SelectTrigger>
-                            <SelectValue placeholder="Select an event category" />
-                            </SelectTrigger>
-                        </FormControl>
-                        <SelectContent>
-                            {eventCategories.map(cat => (
-                                <SelectItem key={cat.id} value={cat.name}>{cat.name}</SelectItem>
-                            ))}
-                        </SelectContent>
-                        </Select>
-                        <FormMessage />
-                    </FormItem>
-                    )}
-                />
-                 <FormField
-                    control={form.control}
                     name="organizer"
                     render={({ field }) => (
                     <FormItem>
-                        <FormLabel>Organized By</FormLabel>
+                        <FormLabel>Club Name</FormLabel>
                         <FormControl>
-                        <Input placeholder="e.g., Google Developer Group" {...field} />
+                          <Input placeholder="e.g., Google Developer Group" {...field} />
                         </FormControl>
                         <FormMessage />
                     </FormItem>
                     )}
-                />
+                  />
+                 <FormField
+                    control={form.control}
+                    name="collegeName"
+                    render={({ field }) => (
+                    <FormItem>
+                        <FormLabel>College Name</FormLabel>
+                        <FormControl>
+                          <Input placeholder="Your college name" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                    </FormItem>
+                    )}
+                  />
               </div>
 
-              <FormField
-                control={form.control}
-                name="description"
-                render={({ field }) => (
+               <FormField
+                  control={form.control}
+                  name="category"
+                  render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Event Description</FormLabel>
-                    <FormControl>
-                      <Textarea placeholder="Tell us more about your event" {...field} />
-                    </FormControl>
-                    <FormMessage />
+                      <FormLabel>Category</FormLabel>
+                      <Select onValueChange={field.onChange} defaultValue={field.value}>
+                      <FormControl>
+                          <SelectTrigger>
+                          <SelectValue placeholder="Select an event category" />
+                          </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                          {eventCategories.map(cat => (
+                              <SelectItem key={cat.id} value={cat.name}>{cat.name}</SelectItem>
+                          ))}
+                      </SelectContent>
+                      </Select>
+                      <FormMessage />
                   </FormItem>
-                )}
+                  )}
               />
-              
+
               <div className="grid md:grid-cols-2 gap-6">
                  <FormField
                     control={form.control}
                     name="datetime"
                     render={({ field }) => (
                       <FormItem className="flex flex-col">
-                        <FormLabel>Date & Time</FormLabel>
+                        <FormLabel>Event Date & Time</FormLabel>
                         <Popover>
                           <PopoverTrigger asChild>
                             <FormControl>
                               <Button
                                 variant={"outline"}
                                 className={cn(
-                                  "w-full pl-3 text-left font-normal",
+                                  "w-full justify-start text-left font-normal",
                                   !field.value && "text-muted-foreground"
                                 )}
                               >
+                                <CalendarIcon className="mr-2 h-4 w-4" />
                                 {field.value ? (
                                   format(field.value, "PPP p")
                                 ) : (
                                   <span>Pick a date and time</span>
                                 )}
-                                <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
                               </Button>
                             </FormControl>
                           </PopoverTrigger>
@@ -307,22 +300,50 @@ export default function PostEventPage() {
                     name="venue"
                     render={({ field }) => (
                     <FormItem>
-                        <FormLabel>Venue</FormLabel>
+                        <FormLabel>Venue / Location</FormLabel>
                         <FormControl>
-                        <Input placeholder="e.g., Main Auditorium" {...field} />
+                          <Input placeholder="e.g., Main Auditorium" {...field} />
                         </FormControl>
                         <FormMessage />
                     </FormItem>
                     )}
                 />
               </div>
+              
+              <FormField
+                control={form.control}
+                name="description"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Description</FormLabel>
+                    <FormControl>
+                      <Textarea placeholder="Provide a detailed description of the event" {...field} rows={5} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="registrationInfo"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Registration Details</FormLabel>
+                    <FormControl>
+                      <Input placeholder="Enter registration link or instructions" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
 
               <FormField
                 control={form.control}
                 name="tags"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Tags</FormLabel>
+                    <FormLabel>Tags (comma-separated)</FormLabel>
                     <FormControl>
                       <Input placeholder="e.g., AI, Hackathon, Coding" {...field} />
                     </FormControl>
@@ -356,7 +377,7 @@ export default function PostEventPage() {
                 )}
               />
 
-              <Button type="submit" disabled={isSubmitting || isUploading} className="w-full">
+              <Button type="submit" disabled={isSubmitting || isUploading} className="w-full" size="lg">
                 {isSubmitting ? 'Publishing Event...' : isUploading ? 'Waiting for upload...' : 'Publish Event'}
               </Button>
             </form>
