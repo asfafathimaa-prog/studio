@@ -9,10 +9,19 @@ import { useUser } from '@/firebase';
 import { Avatar, AvatarFallback, AvatarImage } from './ui/avatar';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from './ui/dropdown-menu';
 import { signOutUser } from '@/firebase/auth/service';
+import { cn } from '@/lib/utils';
+
+const navItems = [
+  { href: '/', label: 'Home' },
+  { href: '/calendar', label: 'Calendar' },
+  { href: '/my-events', label: 'My Events' },
+  { href: '/profile', label: 'Profile' },
+];
 
 const AppHeader = () => {
   const { user, loading } = useUser();
   const router = useRouter();
+  const pathname = usePathname();
 
   const handleLogout = async () => {
     await signOutUser();
@@ -27,6 +36,20 @@ const AppHeader = () => {
             CampusPulse
           </span>
         </Link>
+        <nav className="hidden md:flex items-center space-x-6 text-sm font-medium">
+          {navItems.map((item) => (
+            <Link
+              key={item.label}
+              href={item.href}
+              className={cn(
+                'transition-colors hover:text-primary',
+                pathname === item.href ? 'text-primary' : 'text-muted-foreground'
+              )}
+            >
+              {item.label}
+            </Link>
+          ))}
+        </nav>
         <div className="flex flex-1 items-center justify-end space-x-2 sm:space-x-4">
           <button className="p-2 rounded-full hover:bg-accent/50 transition-colors">
             <Search className="h-5 w-5" />
