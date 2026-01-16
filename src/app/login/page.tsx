@@ -53,10 +53,28 @@ export default function LoginPage() {
         toast({ title: 'Welcome back!', description: 'You have signed in successfully.' });
       }
     } catch (error: any) {
+      let description = "An unexpected error occurred. Please try again.";
+      // Firebase provides specific error codes for different issues.
+      switch (error.code) {
+        case 'auth/invalid-credential':
+          description = "Invalid email or password. Please check your credentials and try again.";
+          break;
+        case 'auth/user-not-found':
+        case 'auth/wrong-password':
+          description = "Invalid email or password. Please check your credentials and try again.";
+          break;
+        case 'auth/network-request-failed':
+          description = "Could not connect to Firebase. Please check your internet connection.";
+          break;
+        default:
+          // For other errors, it's often a configuration issue, especially with placeholder configs.
+          description = "Sign-in failed. This could be due to a configuration issue. Please ensure your Firebase project is set up correctly in `src/firebase/config.ts`.";
+          break;
+      }
       toast({
         variant: "destructive",
         title: "Uh oh! Sign-in failed.",
-        description: "Invalid email or password. Please try again.",
+        description: description,
       });
       console.error(error);
     } finally {
