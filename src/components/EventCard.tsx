@@ -12,7 +12,7 @@ import { registerForEvent, unregisterForEvent } from '@/firebase/events/service'
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Calendar, Clock, Pin, Users, Check } from 'lucide-react';
+import { Calendar, Clock, School, Check } from 'lucide-react';
 
 type EventCardProps = {
   event: Event;
@@ -70,7 +70,7 @@ export default function EventCard({ event }: EventCardProps) {
           />
           {event.recommendationType && (
             <Badge
-              variant={event.recommendationType === 'recommended' ? 'default' : 'secondary'}
+              variant={event.recommendationType === 'recommended' ? 'default' : 'popular'}
               className="absolute top-2 left-2"
             >
               {event.recommendationType === 'recommended' ? 'Recommended for you' : 'Popular this week'}
@@ -96,6 +96,12 @@ export default function EventCard({ event }: EventCardProps) {
             <Clock className="w-4 h-4 text-primary" />
             <span>{event.time}</span>
           </div>
+          {event.college && (
+            <div className="flex items-center gap-2">
+              <School className="w-4 h-4 text-primary" />
+              <span className="truncate">{event.college}</span>
+            </div>
+          )}
         </div>
         <div className="mt-3 flex gap-2 flex-wrap">
           {event.tags.map(tag => (
