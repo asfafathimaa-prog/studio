@@ -33,10 +33,14 @@ export default function SignupPage() {
         toast({ title: 'Welcome!', description: 'Your account has been created successfully.' });
       }
     } catch (error: any) {
+      let description = "Could not sign up with Google. Please try again.";
+      if (error.code && (error.code === 'auth/popup-closed-by-user' || error.code === 'auth/unauthorized-domain' || error.code === 'auth/internal-error')) {
+          description = "Sign-up failed. This may be due to a configuration issue. Please ensure your Firebase project is set up correctly and the app's domain is authorized for authentication."
+      }
       toast({
         variant: "destructive",
-        title: "Uh oh! Sign-up failed.",
-        description: "Please check your connection or try again. If this persists, your Firebase project might not be configured correctly.",
+        title: "Google Sign-Up Failed",
+        description: description,
       });
       console.error(error);
     }

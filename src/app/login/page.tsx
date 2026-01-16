@@ -26,10 +26,14 @@ export default function LoginPage() {
         toast({ title: 'Welcome!', description: 'You have signed in successfully.' });
       }
     } catch (error: any) {
+      let description = "Could not sign in with Google. Please try again.";
+      if (error.code && (error.code === 'auth/popup-closed-by-user' || error.code === 'auth/unauthorized-domain' || error.code === 'auth/internal-error')) {
+          description = "Sign-in failed. This may be due to a configuration issue. Please ensure your Firebase project is set up correctly and the app's domain is authorized for authentication."
+      }
        toast({
         variant: "destructive",
-        title: "Uh oh! Sign-in failed.",
-        description: "Please check your connection or try again later. If this persists, your Firebase project might not be configured correctly.",
+        title: "Google Sign-In Failed",
+        description: description,
       });
       console.error(error);
     }
