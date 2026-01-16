@@ -166,7 +166,6 @@ export default function SignupPage() {
                   required 
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
-                  suppressHydrationWarning
                 />
               </div>
               <div className="grid gap-2">
@@ -178,13 +177,12 @@ export default function SignupPage() {
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  suppressHydrationWarning
                 />
               </div>
               <div className="grid gap-2">
                 <Label htmlFor="college">College</Label>
                   <Select required value={college} onValueChange={setCollege}>
-                      <SelectTrigger suppressHydrationWarning>
+                      <SelectTrigger>
                           <SelectValue placeholder="Select your college" />
                       </SelectTrigger>
                       <SelectContent className="max-h-60">
@@ -197,7 +195,7 @@ export default function SignupPage() {
               <div className="grid gap-2">
                   <Label htmlFor="year">Year of Study</Label>
                   <Select required value={year} onValueChange={setYear}>
-                      <SelectTrigger suppressHydrationWarning>
+                      <SelectTrigger>
                           <SelectValue placeholder="Select your year of study" />
                       </SelectTrigger>
                       <SelectContent>
@@ -216,13 +214,12 @@ export default function SignupPage() {
                   required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  suppressHydrationWarning
                 />
               </div>
-              <Button type="submit" className="w-full" disabled={isSigningUp} suppressHydrationWarning>
+              <Button type="submit" className="w-full" disabled={isSigningUp}>
                 {isSigningUp ? 'Creating Account...' : 'Create an account'}
               </Button>
-              <Button variant="outline" className="w-full" onClick={handleGoogleSignIn} type="button" suppressHydrationWarning>
+              <Button variant="outline" className="w-full" onClick={handleGoogleSignIn} type="button">
                 <GoogleIcon />
                 <span className="ml-2">Sign up with Google</span>
               </Button>

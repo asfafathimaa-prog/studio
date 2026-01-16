@@ -153,7 +153,6 @@ export default function LoginPage() {
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  suppressHydrationWarning
                 />
               </div>
               <div className="grid gap-2">
@@ -169,13 +168,12 @@ export default function LoginPage() {
                   required 
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  suppressHydrationWarning
                 />
               </div>
-              <Button type="submit" className="w-full" disabled={isLoggingIn} suppressHydrationWarning>
+              <Button type="submit" className="w-full" disabled={isLoggingIn}>
                 {isLoggingIn ? 'Logging in...' : 'Login'}
               </Button>
-              <Button variant="outline" className="w-full" onClick={handleGoogleSignIn} type="button" suppressHydrationWarning>
+              <Button variant="outline" className="w-full" onClick={handleGoogleSignIn} type="button">
                   <GoogleIcon />
                   <span className="ml-2">Sign in with Google</span>
               </Button>

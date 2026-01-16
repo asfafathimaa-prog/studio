@@ -18,12 +18,54 @@ import { unregisterForEvent } from '@/firebase/events/service';
 import { useToast } from '@/hooks/use-toast';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 
 const MyEventsPage = () => {
   const { user, loading: userLoading } = useUser();
   const { data: allEvents, loading: eventsLoading } = useCollection<Event>('events', { isCollectionGroup: true });
   const router = useRouter();
+  
+  const [upcomingEvents, setUpcomingEvents] = useState<Event[]>([]);
+  const [completedEvents, setCompletedEvents] = useState<Event[]>([]);
+  const [clashes, setClashes] = useState(new Map<string, boolean>());
+
+  const myEvents = useMemo(() => {
+    if (!user || !allEvents) return [];
+    const registeredEventIds = new Set(user.profile?.eventsRegistered || []);
+    return allEvents.filter(event => registeredEventIds.has(event.id));
+  }, [user, allEvents]);
+
+  useEffect(() => {
+    const now = new Date();
+    const upcoming = myEvents
+      .filter(event => (event.datetime as Timestamp).toDate() > now)
+      .sort((a,b) => (a.datetime as Timestamp).toMillis() - (b.datetime as Timestamp).toMillis());
+      
+    const completed = myEvents
+      .filter(event => (event.datetime as Timestamp).toDate() <= now)
+      .sort((a,b) => (b.datetime as Timestamp).toMillis() - (a.datetime as Timestamp).toMillis());
+    
+    setUpcomingEvents(upcoming);
+    setCompletedEvents(completed);
+
+    const detectedClashes = new Map<string, boolean>();
+    // Simple clash detection (assumes 2-hour duration for all events)
+    for (let i = 0; i < upcoming.length; i++) {
+      for (let j = i + 1; j < upcoming.length; j++) {
+        const eventA = upcoming[i];
+        const eventB = upcoming[j];
+        const eventADate = (eventA.datetime as Timestamp).toDate();
+        const eventAEndTime = new Date(eventADate.getTime() + 2 * 60 * 60 * 1000);
+        const eventBDate = (eventB.datetime as Timestamp).toDate();
+        if (eventBDate < eventAEndTime && eventBDate > eventADate) {
+          detectedClashes.set(eventA.id, true);
+          detectedClashes.set(eventB.id, true);
+        }
+      }
+    }
+    setClashes(detectedClashes);
+  }, [myEvents]);
+
 
   if (userLoading || eventsLoading) {
     return (
@@ -43,34 +85,6 @@ const MyEventsPage = () => {
     return null;
   }
   
-  const registeredEventIds = new Set(user.profile?.eventsRegistered || []);
-  const myEvents = (allEvents || []).filter(event => registeredEventIds.has(event.id));
-
-  const now = new Date();
-  const upcomingEvents = myEvents
-    .filter(event => (event.datetime as Timestamp).toDate() > now)
-    .sort((a,b) => (a.datetime as Timestamp).toMillis() - (b.datetime as Timestamp).toMillis());
-    
-  const completedEvents = myEvents
-    .filter(event => (event.datetime as Timestamp).toDate() <= now)
-    .sort((a,b) => (b.datetime as Timestamp).toMillis() - (a.datetime as Timestamp).toMillis());
-  
-  const clashes = new Map<string, boolean>();
-
-  // Simple clash detection (assumes 2-hour duration for all events)
-  for (let i = 0; i < upcomingEvents.length; i++) {
-    for (let j = i + 1; j < upcomingEvents.length; j++) {
-      const eventA = upcomingEvents[i];
-      const eventB = upcomingEvents[j];
-      const eventADate = (eventA.datetime as Timestamp).toDate();
-      const eventAEndTime = new Date(eventADate.getTime() + 2 * 60 * 60 * 1000);
-      const eventBDate = (eventB.datetime as Timestamp).toDate();
-      if (eventBDate < eventAEndTime && eventBDate > eventADate) {
-        clashes.set(eventA.id, true);
-        clashes.set(eventB.id, true);
-      }
-    }
-  }
 
   return (
     <div className="container py-6">

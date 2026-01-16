@@ -25,7 +25,7 @@ export default function RootLayout({
           rel="stylesheet"
         />
       </head>
-      <body className="h-full font-body antialiased">
+      <body className="h-full font-body antialiased" suppressHydrationWarning={true}>
         <FirebaseClientProvider>
           <AppLayout>{children}</AppLayout>
           <Toaster />
