@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { Search, Bell, LogOut, Triangle, PlusCircle } from 'lucide-react';
+import { Bell, LogOut, Triangle, PlusCircle } from 'lucide-react';
 import BottomNav from './BottomNav';
 import { Button } from './ui/button';
 import { useUser } from '@/firebase';
@@ -62,10 +62,6 @@ const AppHeader = () => {
             </Link>
         </nav>
         <div className="flex flex-1 items-center justify-end space-x-2 sm:space-x-4">
-          <button className="p-2 rounded-full hover:bg-accent/50 transition-colors">
-            <Search className="h-5 w-5" />
-            <span className="sr-only">Search</span>
-          </button>
           <Link href="/notifications" className="p-2 rounded-full hover:bg-accent/50 transition-colors">
             <Bell className="h-5 w-5" />
             <span className="sr-only">Notifications</span>
