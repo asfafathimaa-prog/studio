@@ -14,6 +14,23 @@ let auth: Auth;
 let firestore: Firestore;
 
 function initializeFirebase() {
+  if (
+    !firebaseConfig.apiKey ||
+    firebaseConfig.apiKey === 'YOUR_API_KEY'
+  ) {
+    console.error(`
+*******************************************************************************
+* FIREBASE CONFIGURATION ERROR                                                *
+*******************************************************************************
+* Your Firebase configuration in 'src/firebase/config.ts' is using            *
+* placeholder values. Please replace them with your actual project            *
+* configuration from the Firebase console for the app to work correctly.      *
+*                                                                             *
+* You can find your project's web app configuration in the Firebase console:  *
+* Project Settings > General > Your apps > Web app > SDK setup and config.    *
+*******************************************************************************
+    `);
+  }
   if (getApps().length === 0) {
     firebaseApp = initializeApp(firebaseConfig);
     auth = getAuth(firebaseApp);

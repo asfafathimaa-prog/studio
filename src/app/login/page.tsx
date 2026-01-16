@@ -26,9 +26,11 @@ export default function LoginPage() {
         toast({ title: 'Welcome!', description: 'You have signed in successfully.' });
       }
     } catch (error: any) {
+      let title = "Google Sign-In Failed";
       let description = "Could not sign in with Google. Please try again.";
       switch (error.code) {
         case 'auth/api-key-not-valid':
+          title = "Firebase Configuration Error";
           description = "Your Firebase API Key is not valid. Please go to your Firebase project console, copy your project's web app configuration, and paste it into the `src/firebase/config.ts` file.";
           break;
         case 'auth/popup-closed-by-user':
@@ -42,7 +44,7 @@ export default function LoginPage() {
       }
        toast({
         variant: "destructive",
-        title: "Google Sign-In Failed",
+        title: title,
         description: description,
       });
       console.error(error);
@@ -63,10 +65,11 @@ export default function LoginPage() {
         toast({ title: 'Welcome back!', description: 'You have signed in successfully.' });
       }
     } catch (error: any) {
+      let title = "Uh oh! Sign-in failed.";
       let description = "An unexpected error occurred. Please try again.";
-      // Firebase provides specific error codes for different issues.
       switch (error.code) {
         case 'auth/api-key-not-valid':
+          title = "Firebase Configuration Error";
           description = "Your Firebase API Key is not valid. Please go to your Firebase project console, copy your project's web app configuration, and paste it into the `src/firebase/config.ts` file.";
           break;
         case 'auth/invalid-credential':
@@ -80,13 +83,12 @@ export default function LoginPage() {
           description = "Could not connect to Firebase. Please check your internet connection.";
           break;
         default:
-          // For other errors, it's often a configuration issue, especially with placeholder configs.
           description = "Sign-in failed. This could be due to a configuration issue. Please ensure your Firebase project is set up correctly in `src/firebase/config.ts`.";
           break;
       }
       toast({
         variant: "destructive",
-        title: "Uh oh! Sign-in failed.",
+        title: title,
         description: description,
       });
       console.error(error);

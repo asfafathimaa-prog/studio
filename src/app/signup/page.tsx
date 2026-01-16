@@ -33,9 +33,11 @@ export default function SignupPage() {
         toast({ title: 'Welcome!', description: 'Your account has been created successfully.' });
       }
     } catch (error: any) {
+      let title = "Google Sign-Up Failed";
       let description = "Could not sign up with Google. Please try again.";
       switch (error.code) {
         case 'auth/api-key-not-valid':
+          title = "Firebase Configuration Error";
           description = "Your Firebase API Key is not valid. Please go to your Firebase project console, copy your project's web app configuration, and paste it into the `src/firebase/config.ts` file.";
           break;
         case 'auth/popup-closed-by-user':
@@ -49,7 +51,7 @@ export default function SignupPage() {
       }
       toast({
         variant: "destructive",
-        title: "Google Sign-Up Failed",
+        title: title,
         description: description,
       });
       console.error(error);
@@ -79,9 +81,11 @@ export default function SignupPage() {
         toast({ title: 'Welcome!', description: 'Your account has been created successfully.' });
       }
     } catch (error: any) {
+      let title = "Uh oh! Sign-up failed.";
       let description = "An unexpected error occurred. Please try again.";
       switch (error.code) {
         case 'auth/api-key-not-valid':
+          title = "Firebase Configuration Error";
           description = "Your Firebase API Key is not valid. Please go to your Firebase project console, copy your project's web app configuration, and paste it into the `src/firebase/config.ts` file.";
           break;
         case 'auth/email-already-in-use':
@@ -99,7 +103,7 @@ export default function SignupPage() {
       }
       toast({
         variant: "destructive",
-        title: "Uh oh! Sign-up failed.",
+        title: title,
         description: description,
       });
       console.error(error);
