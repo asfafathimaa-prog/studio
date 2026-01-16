@@ -2,12 +2,13 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Home, Calendar, User } from 'lucide-react';
+import { Home, Calendar, User, CalendarCheck } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 const navItems = [
   { href: '/', label: 'Home', icon: Home },
-  { href: '/my-events', label: 'My Events', icon: Calendar },
+  { href: '/calendar', label: 'Calendar', icon: Calendar },
+  { href: '/my-events', label: 'My Events', icon: CalendarCheck },
   { href: '/profile', label: 'Profile', icon: User },
 ];
 
@@ -16,7 +17,7 @@ export default function BottomNav() {
 
   return (
     <div className="fixed bottom-0 left-0 right-0 z-50 h-16 border-t bg-background/95 backdrop-blur-sm md:hidden">
-      <nav className="container grid h-full grid-cols-3">
+      <nav className="container grid h-full grid-cols-4">
         {navItems.map((item) => {
           const isActive = pathname === item.href;
           return (
