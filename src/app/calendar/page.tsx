@@ -1,9 +1,8 @@
 'use client';
 
 import { useState, useMemo } from 'react';
-import Link from 'next/link';
 import { format, isSameDay } from 'date-fns';
-import { useUser, useCollection } from '@/firebase';
+import { useCollection } from '@/firebase';
 import type { Event } from '@/lib/types';
 import { Timestamp } from 'firebase/firestore';
 import { Calendar } from '@/components/ui/calendar';
@@ -11,14 +10,10 @@ import EventCard from '@/components/EventCard';
 import { Card } from '@/components/ui/card';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Button } from '@/components/ui/button';
 
 export default function CalendarPage() {
   const [date, setDate] = useState<Date | undefined>(new Date());
-  const { user, loading: userLoading } = useUser();
-  const { data: events, loading: eventsLoading } = useCollection<Event>('events', {
-    enabled: !!user,
-  });
+  const { data: events, loading: eventsLoading } = useCollection<Event>('events');
 
   const eventsOnSelectedDate = useMemo(() => {
     if (!events || !date) return [];
@@ -39,7 +34,7 @@ export default function CalendarPage() {
     return events.map(event => (event.datetime as Timestamp).toDate());
   }, [events]);
 
-  const isLoading = userLoading || (user && eventsLoading);
+  const isLoading = eventsLoading;
 
   if (isLoading) {
     return (
@@ -59,21 +54,6 @@ export default function CalendarPage() {
         </div>
       </div>
     )
-  }
-
-  if (!user) {
-    return (
-        <div className="container py-6 text-center">
-            <h1 className="text-3xl font-bold font-headline mb-6">Event Calendar</h1>
-            <div className="py-12 text-muted-foreground border-2 border-dashed rounded-lg mt-6">
-                <h3 className="text-lg font-semibold text-foreground">View the Full Calendar</h3>
-                <p className="mt-2">Please log in or create an account to browse events by date.</p>
-                 <Button asChild className="mt-4">
-                    <Link href="/login">Login</Link>
-                </Button>
-            </div>
-        </div>
-    );
   }
 
 

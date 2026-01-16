@@ -9,7 +9,7 @@ import { useUser, useCollection } from '@/firebase';
 import { recommendEvents } from '@/ai/flows/smart-event-recommendations';
 import type { Event } from '@/lib/types';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Timestamp, where, orderBy } from 'firebase/firestore';
+import { Timestamp } from 'firebase/firestore';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 
@@ -21,26 +21,21 @@ export default function Home() {
     club: 'all',
   });
 
-  // Only fetch events if the user is logged in.
-  const { data: allPublishedEvents, loading: allEventsLoading } = useCollection<Event>('events', {
-    enabled: !!user,
-    constraints: [
-      where('status', '==', 'published'),
-      orderBy('datetime', 'asc')
-    ]
-  });
+  // Fetch all events and filter on the client. This avoids complex server-side queries
+  // that might require indexes that don't exist, which can cause permission errors.
+  const { data: allEvents, loading: allEventsLoading } = useCollection<Event>('events');
 
   const [recommendedEvents, setRecommendedEvents] = useState<Event[]>([]);
   const [isRecommending, setIsRecommending] = useState(false);
 
   useEffect(() => {
     const getRecommendations = async () => {
-      if (user?.profile?.interests && user.profile.interests.length > 0 && allPublishedEvents) {
+      if (user?.profile?.interests && user.profile.interests.length > 0 && allEvents) {
         setIsRecommending(true);
         try {
-          const upcomingEventsForAI = allPublishedEvents.filter(e => (e.datetime as Timestamp).toDate() > new Date());
+          const upcomingEventsForAI = allEvents.filter(e => (e.datetime as Timestamp).toDate() > new Date() && e.status === 'published');
           const pastEventIds = new Set(user.profile?.eventsAttended || []);
-          const pastEvents = allPublishedEvents.filter(e => pastEventIds.has(e.id));
+          const pastEvents = allEvents.filter(e => pastEventIds.has(e.id));
           
           const interestNames = user.profile.interests;
 
@@ -62,33 +57,37 @@ export default function Home() {
       }
     };
 
-    if (user && allPublishedEvents) {
+    if (user && allEvents) {
         getRecommendations();
     }
-  }, [user, allPublishedEvents]);
+  }, [user, allEvents]);
   
   const clubs = useMemo(() => {
-    if (!allPublishedEvents) return [];
-    const allClubs = allPublishedEvents.map(event => event.organizer);
+    if (!allEvents) return [];
+    const allClubs = allEvents
+      .filter(event => event.status === 'published')
+      .map(event => event.organizer);
     return [...new Set(allClubs)];
-  }, [allPublishedEvents]);
+  }, [allEvents]);
 
   const upcomingEvents = useMemo(() => {
-    if (!allPublishedEvents) return [];
+    if (!allEvents) return [];
     const now = new Date();
-    return allPublishedEvents
+    return allEvents
       .filter(event => {
         const eventDate = (event.datetime as Timestamp)?.toDate();
         if (!eventDate) return false;
 
+        const isPublished = event.status === 'published';
         const isUpcoming = eventDate >= now;
         const categoryMatch = filters.category === 'all' || event.category === filters.category;
         const collegeMatch = filters.college === 'all' || event.collegeName === filters.college;
         const clubMatch = filters.club === 'all' || event.organizer === filters.club;
 
-        return isUpcoming && categoryMatch && collegeMatch && clubMatch;
-      });
-  }, [allPublishedEvents, filters]);
+        return isPublished && isUpcoming && categoryMatch && collegeMatch && clubMatch;
+      })
+      .sort((a,b) => (a.datetime as Timestamp).toMillis() - (b.datetime as Timestamp).toMillis());
+  }, [allEvents, filters]);
 
 
   const recommendedEventIds = useMemo(() => new Set(recommendedEvents.map(e => e.id)), [recommendedEvents]);
@@ -98,7 +97,7 @@ export default function Home() {
     return upcomingEvents.filter(event => !recommendedEventIds.has(event.id));
   }, [upcomingEvents, recommendedEventIds]);
 
-  const isLoading = userLoading || (user && allEventsLoading);
+  const isLoading = allEventsLoading || userLoading;
 
   return (
     <div className="container mx-auto sm:px-4 py-6">
@@ -145,10 +144,10 @@ export default function Home() {
               <Skeleton className="h-80 w-full" />
               <Skeleton className="h-80 w-full" />
           </div>
-        ) : !user ? (
+        ) : !user && filteredEvents.length === 0 ? (
             <div className="text-center py-8 text-muted-foreground border-2 border-dashed rounded-lg">
-                <h3 className="text-lg font-semibold text-foreground">Welcome to NextFest!</h3>
-                <p className="mt-2">Please log in or create an account to view upcoming events.</p>
+                <h3 className="text-lg font-semibold text-foreground">Welcome to CampusPulse!</h3>
+                <p className="mt-2">Please log in or create an account to get personalized event recommendations.</p>
                  <Button asChild className="mt-4">
                     <Link href="/login">Login</Link>
                 </Button>

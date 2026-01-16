@@ -34,9 +34,8 @@ export default function Chatbot() {
   const [isLoading, setIsLoading] = useState(false);
   
   const { user } = useUser();
-  const { data: events, loading: eventsLoading } = useCollection<Event>('events', {
-    enabled: !!user,
-  });
+  // Fetch events for everyone, not just logged-in users, so the chatbot can answer questions for guests.
+  const { data: events, loading: eventsLoading } = useCollection<Event>('events');
   const scrollAreaRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -60,7 +59,7 @@ export default function Chatbot() {
 
     try {
       const eventContext = events
-        ?.filter(event => (event.datetime as Timestamp).toDate() > new Date())
+        ?.filter(event => (event.datetime as Timestamp).toDate() > new Date() && event.status === 'published')
         .map(event => ({
             id: event.id,
             name: event.name,
