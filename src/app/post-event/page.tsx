@@ -37,6 +37,8 @@ const eventSchema = z.object({
   poster: z.any().optional(),
 });
 
+type EventFormValues = z.infer<typeof eventSchema>;
+
 export default function CreateEventPage() {
   const { user } = useUser();
   const firestore = useFirestore();
@@ -48,7 +50,7 @@ export default function CreateEventPage() {
   const [posterUrl, setPosterUrl] = useState<string | null>(null);
   const [uploadError, setUploadError] = useState<string | null>(null);
 
-  const form = useForm<z.infer<typeof eventSchema>>({
+  const form = useForm<EventFormValues>({
     resolver: zodResolver(eventSchema),
     defaultValues: {
       name: '',
@@ -90,7 +92,7 @@ export default function CreateEventPage() {
     }
   };
 
-  const onSubmit = async (values: z.infer<typeof eventSchema>>) => {
+  const onSubmit = async (values: EventFormValues) => {
     if (!firestore || !storage) {
       toast({
         variant: 'destructive',
