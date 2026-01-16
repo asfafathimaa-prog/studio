@@ -18,6 +18,7 @@ import { useToast } from '@/hooks/use-toast';
 import type { UserProfile } from '@/lib/types';
 import { errorEmitter } from '@/firebase/error-emitter';
 import { FirestorePermissionError } from '@/firebase/errors';
+import { useRouter } from 'next/navigation';
 
 
 const ProfilePage = () => {
@@ -26,8 +27,14 @@ const ProfilePage = () => {
   const { toast } = useToast();
   const [profile, setProfile] = useState<Partial<UserProfile>>({});
   const [isSaving, setIsSaving] = useState(false);
+  const router = useRouter();
 
   useEffect(() => {
+    if (!userLoading && !user) {
+      router.push('/login');
+      return;
+    }
+    
     if (user?.profile) {
       setProfile(user.profile);
     } else if(user) {
@@ -39,7 +46,7 @@ const ProfilePage = () => {
         interests: [],
       })
     }
-  }, [user]);
+  }, [user, userLoading, router]);
 
   const handleSave = () => {
     if (!firestore || !user) return;
