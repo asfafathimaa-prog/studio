@@ -18,17 +18,11 @@ function initializeFirebase() {
     !firebaseConfig.apiKey ||
     firebaseConfig.apiKey === 'YOUR_API_KEY'
   ) {
-    console.error(`
-*******************************************************************************
-* FIREBASE CONFIGURATION ERROR                                                *
-*******************************************************************************
-* Your Firebase configuration in 'src/firebase/config.ts' is using            *
-* placeholder values. Please replace them with your actual project            *
-* configuration from the Firebase console for the app to work correctly.      *
-*                                                                             *
-* You can find your project's web app configuration in the Firebase console:  *
-* Project Settings > General > Your apps > Web app > SDK setup and config.    *
-*******************************************************************************
+    console.warn(`
+      [CampusPulse] Firebase configuration is missing.
+      Please replace the placeholder values in 'src/firebase/config.ts' 
+      with your actual project configuration from the Firebase console.
+      Authentication and database features will not work until this is done.
     `);
   }
   if (getApps().length === 0) {
