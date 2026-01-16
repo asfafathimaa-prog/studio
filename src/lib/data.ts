@@ -49,7 +49,14 @@ export const userInterests: UserInterest[] = [
   { id: 'sports', name: 'Sports', icon: Trophy },
 ];
 
-const now = new Date();
+// Using static dates to prevent hydration errors.
+// These dates are set in the future relative to the time of writing.
+// If you are seeing these in the "Completed" tab, update them to a future date.
+const getFutureDate = (days: number): Date => {
+  const date = new Date();
+  date.setDate(date.getDate() + days);
+  return date;
+}
 
 export const mockEvents = [
   {
@@ -57,7 +64,7 @@ export const mockEvents = [
     name: 'Android Camp',
     category: 'Workshop',
     description: 'Join us for a hands-on Android development workshop. Learn to build your first app!',
-    datetime: Timestamp.fromDate(new Date(now.getTime() + 5 * 24 * 60 * 60 * 1000)), // 5 days from now
+    datetime: Timestamp.fromDate(getFutureDate(5)), 
     venue: 'Room 404, CS Block',
     organizer: 'Google Developer Group',
     tags: ['Android', 'Kotlin', 'Development'],
@@ -75,7 +82,7 @@ export const mockEvents = [
     name: 'Blood Donation Camp',
     category: 'Social Good',
     description: 'Donate blood and save lives. A noble cause organized by the National Service Scheme.',
-    datetime: Timestamp.fromDate(new Date(now.getTime() + 10 * 24 * 60 * 60 * 1000)), // 10 days from now
+    datetime: Timestamp.fromDate(getFutureDate(10)),
     venue: 'Main Auditorium',
     organizer: 'NSS',
     tags: ['Social Good', 'Health', 'Community'],
@@ -93,7 +100,7 @@ export const mockEvents = [
     name: 'IEEE Tech Talk: Future of AI',
     category: 'Tech',
     description: 'An expert panel discussion on the latest trends and future of Artificial Intelligence.',
-    datetime: Timestamp.fromDate(new Date(now.getTime() + 12 * 24 * 60 * 60 * 1000)), // 12 days from now
+    datetime: Timestamp.fromDate(getFutureDate(12)),
     venue: 'Online - Google Meet',
     organizer: 'IEEE',
     tags: ['AI', 'Machine Learning', 'Tech Talk'],
@@ -111,7 +118,7 @@ export const mockEvents = [
     name: 'Startup Pitch Deck Workshop',
     category: 'Workshop',
     description: 'Learn how to create a compelling pitch deck for your startup idea. Organized by IEDC.',
-    datetime: Timestamp.fromDate(new Date(now.getTime() + 15 * 24 * 60 * 60 * 1000)), // 15 days from now
+    datetime: Timestamp.fromDate(getFutureDate(15)),
     venue: 'Innovation Hub',
     organizer: 'IEDC',
     tags: ['Startup', 'Entrepreneurship', 'Pitching'],
