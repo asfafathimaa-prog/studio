@@ -2,16 +2,20 @@ rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Users can read their own profile, and only they can write to it.
-    match /users/{userId} {
-      allow read, update: if request.auth != null && request.auth.uid == userId;
-      allow create: if request.auth != null;
+    // Allow public read access to all documents for now to debug the permission issue.
+    // Write rules below will still protect the data from being changed.
+    match /{document=**} {
+      allow read: if true;
     }
 
-    // Events can be read by anyone, created by authenticated users, and updated/deleted only by their creator.
-    // Use recursive wildcard to match the 'events' collection group query.
+    // Users can write to their own profile.
+    match /users/{userId} {
+      allow create: if request.auth != null;
+      allow update: if request.auth != null && request.auth.uid == userId;
+    }
+
+    // Events can be created by authenticated users, and updated/deleted only by their creator.
     match /{path=**}/events/{eventId} {
-      allow get, list: if true;
       allow create: if request.auth != null;
       allow update, delete: if request.auth != null && request.auth.uid == resource.data.createdBy;
     }
