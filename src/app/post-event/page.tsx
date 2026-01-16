@@ -35,7 +35,7 @@ const eventSchema = z.object({
   venue: z.string().min(3, 'Venue is required'),
   organizer: z.string().min(3, 'Organizer is required'),
   tags: z.string().min(3, 'Please add at least one tag'),
-  poster: z.any().refine(file => file?.length == 1, 'Event poster is required.'),
+  poster: z.any().optional(),
 });
 
 export default function PostEventPage() {
@@ -45,6 +45,8 @@ export default function PostEventPage() {
   const router = useRouter();
   const { toast } = useToast();
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isUploading, setIsUploading] = useState(false);
+  const [posterUrl, setPosterUrl] = useState<string | null>(null);
 
   const form = useForm<z.infer<typeof eventSchema>>({
     resolver: zodResolver(eventSchema),
@@ -56,6 +58,33 @@ export default function PostEventPage() {
       tags: '',
     },
   });
+
+  const handlePosterChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    if (!storage) {
+      toast({ variant: 'destructive', title: 'Storage service not available.' });
+      return;
+    }
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    setIsUploading(true);
+    setPosterUrl(null);
+    try {
+      const url = await uploadFile(storage, file, 'event-posters');
+      setPosterUrl(url);
+      toast({ title: 'Poster uploaded successfully!' });
+    } catch (error) {
+      console.error("Error uploading poster:", error);
+      toast({
+        variant: 'destructive',
+        title: 'Image Upload Failed',
+        description: 'Could not upload the event poster. This is often due to missing Firebase Storage security rules.',
+      });
+    } finally {
+      setIsUploading(false);
+    }
+  };
+
 
   if (userLoading) {
     return <div className="container py-6">Loading...</div>;
@@ -101,23 +130,18 @@ export default function PostEventPage() {
       console.error('Firestore or Storage service not available.');
       return;
     }
-
-    setIsSubmitting(true);
-
-    let posterUrl: string;
-    try {
-      const posterFile = values.poster[0];
-      posterUrl = await uploadFile(storage, posterFile, 'event-posters');
-    } catch (error) {
-      console.error("Error uploading poster:", error);
+    
+    if (!posterUrl) {
       toast({
-          variant: "destructive",
-          title: "Image Upload Failed",
-          description: "Could not upload the event poster. This is often due to missing Firebase Storage security rules.",
+        variant: 'destructive',
+        title: 'Poster Required',
+        description: 'Please upload an event poster and wait for it to finish.',
       });
-      setIsSubmitting(false);
       return;
     }
+
+
+    setIsSubmitting(true);
 
     try {
       const eventData = {
@@ -314,15 +338,26 @@ export default function PostEventPage() {
                    <FormItem>
                     <FormLabel>Event Poster</FormLabel>
                     <FormControl>
-                      <Input type="file" accept="image/*" onChange={(e) => field.onChange(e.target.files)} />
+                       <Input 
+                        type="file" 
+                        accept="image/*" 
+                        onChange={handlePosterChange}
+                        disabled={isUploading}
+                      />
                     </FormControl>
+                     {isUploading && (
+                        <p className="text-sm text-muted-foreground mt-2">Uploading poster...</p>
+                    )}
+                    {posterUrl && !isUploading && (
+                         <p className="text-sm text-green-500 mt-2">✓ Poster uploaded successfully.</p>
+                    )}
                     <FormMessage />
                   </FormItem>
                 )}
               />
 
-              <Button type="submit" disabled={isSubmitting} className="w-full">
-                {isSubmitting ? 'Publishing Event...' : 'Publish Event'}
+              <Button type="submit" disabled={isSubmitting || isUploading} className="w-full">
+                {isSubmitting ? 'Publishing Event...' : isUploading ? 'Waiting for upload...' : 'Publish Event'}
               </Button>
             </form>
           </Form>
