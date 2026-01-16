@@ -76,7 +76,7 @@
         "category": {
           "type": "string",
           "description": "The category of the event.",
-          "enum": ["Tech", "Cultural", "Workshop", "Sports", "Fest"]
+          "enum": ["Tech", "Cultural", "Workshop", "Sports", "Fest", "Social Good"]
         },
         "description": {
           "type": "string",

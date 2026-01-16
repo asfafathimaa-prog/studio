@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useMemo, useEffect } from 'react';
-import { eventCategories } from '@/lib/data';
+import { eventCategories, mockEvents } from '@/lib/data';
 import { ktuColleges } from '@/lib/colleges';
 import EventCard from '@/components/EventCard';
 import { EventFilters } from '@/components/EventFilters';
@@ -22,7 +22,17 @@ export default function Home() {
   });
 
   // Fetch all events and filter on the client.
-  const { data: allEvents, loading: allEventsLoading } = useCollection<Event>('events');
+  const { data: firestoreEvents, loading: allEventsLoading } = useCollection<Event>('events');
+
+  const allEvents = useMemo(() => {
+    const eventsMap = new Map<string, Event>();
+    // Add mock events first
+    mockEvents.forEach(event => eventsMap.set(event.id, event as Event));
+    // Then overwrite with any firestore events that have the same ID, and add new ones
+    firestoreEvents?.forEach(event => eventsMap.set(event.id, event));
+    return Array.from(eventsMap.values());
+  }, [firestoreEvents]);
+
 
   const [recommendedEvents, setRecommendedEvents] = useState<Event[]>([]);
   const [isRecommending, setIsRecommending] = useState(false);

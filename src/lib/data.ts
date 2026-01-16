@@ -20,6 +20,7 @@ import {
   Rocket
 } from 'lucide-react';
 import { PlaceHolderImages, type ImagePlaceholder } from './placeholder-images';
+import { Timestamp } from 'firebase/firestore';
 
 const imageMap = PlaceHolderImages.reduce(
   (acc, img) => {
@@ -36,6 +37,7 @@ export const eventCategories: EventCategory[] = [
   { id: 'workshops', name: 'Workshops', icon: '🧠' },
   { id: 'sports', name: 'Sports', icon: '🏏' },
   { id: 'fests', name: 'Fests', icon: '🎉' },
+  { id: 'social', name: 'Social Good', icon: '🤝' },
 ];
 
 export const userInterests: UserInterest[] = [
@@ -48,6 +50,81 @@ export const userInterests: UserInterest[] = [
 ];
 
 const now = new Date();
+
+export const mockEvents = [
+  {
+    id: 'mock-1',
+    name: 'Android Camp',
+    category: 'Workshop',
+    description: 'Join us for a hands-on Android development workshop. Learn to build your first app!',
+    datetime: Timestamp.fromDate(new Date(now.getTime() + 5 * 24 * 60 * 60 * 1000)), // 5 days from now
+    venue: 'Room 404, CS Block',
+    organizer: 'Google Developer Group',
+    tags: ['Android', 'Kotlin', 'Development'],
+    posterUrl: imageMap['event-poster-1'].imageUrl,
+    collegeId: 'tkmce',
+    collegeName: 'TKM College of Engineering',
+    createdBy: 'mock-user',
+    createdAt: Timestamp.now(),
+    registeredCount: 120,
+    status: 'published' as const,
+    registrationInfo: 'Register on Luma: luma.example.com/gdg-android',
+  },
+  {
+    id: 'mock-2',
+    name: 'Blood Donation Camp',
+    category: 'Social Good',
+    description: 'Donate blood and save lives. A noble cause organized by the National Service Scheme.',
+    datetime: Timestamp.fromDate(new Date(now.getTime() + 10 * 24 * 60 * 60 * 1000)), // 10 days from now
+    venue: 'Main Auditorium',
+    organizer: 'NSS',
+    tags: ['Social Good', 'Health', 'Community'],
+    posterUrl: imageMap['event-poster-5'].imageUrl,
+    collegeId: 'cet',
+    collegeName: 'College of Engineering, Trivandrum',
+    createdBy: 'mock-user',
+    createdAt: Timestamp.now(),
+    registeredCount: 85,
+    status: 'published' as const,
+    registrationInfo: 'Walk-in registrations available.',
+  },
+  {
+    id: 'mock-3',
+    name: 'IEEE Tech Talk: Future of AI',
+    category: 'Tech',
+    description: 'An expert panel discussion on the latest trends and future of Artificial Intelligence.',
+    datetime: Timestamp.fromDate(new Date(now.getTime() + 12 * 24 * 60 * 60 * 1000)), // 12 days from now
+    venue: 'Online - Google Meet',
+    organizer: 'IEEE',
+    tags: ['AI', 'Machine Learning', 'Tech Talk'],
+    posterUrl: imageMap['event-poster-3'].imageUrl,
+    collegeId: 'rit',
+    collegeName: 'Rajiv Gandhi Institute of Technology, Kottayam',
+    createdBy: 'mock-user',
+    createdAt: Timestamp.now(),
+    registeredCount: 250,
+    status: 'published' as const,
+    registrationInfo: 'meet.google.com/example',
+  },
+  {
+    id: 'mock-4',
+    name: 'Startup Pitch Deck Workshop',
+    category: 'Workshop',
+    description: 'Learn how to create a compelling pitch deck for your startup idea. Organized by IEDC.',
+    datetime: Timestamp.fromDate(new Date(now.getTime() + 15 * 24 * 60 * 60 * 1000)), // 15 days from now
+    venue: 'Innovation Hub',
+    organizer: 'IEDC',
+    tags: ['Startup', 'Entrepreneurship', 'Pitching'],
+    posterUrl: imageMap['event-poster-1'].imageUrl,
+    collegeId: 'mec',
+    collegeName: 'Model Engineering College, Thrikkakara',
+    createdBy: 'mock-user',
+    createdAt: Timestamp.now(),
+    registeredCount: 60,
+    status: 'published' as const,
+    registrationInfo: 'Limited seats. Register now!',
+  },
+];
 
 
 export const user: User = {
