@@ -16,6 +16,16 @@ import {
   Lightbulb,
   Info,
 } from 'lucide-react';
+import { PlaceHolderImages, type ImagePlaceholder } from './placeholder-images';
+
+const imageMap = PlaceHolderImages.reduce(
+  (acc, img) => {
+    acc[img.id] = img;
+    return acc;
+  },
+  {} as Record<string, ImagePlaceholder>
+);
+
 
 export const eventCategories: EventCategory[] = [
   { id: 'tech', name: 'Tech', icon: '⚙️' },
@@ -48,12 +58,12 @@ export const events: Event[] = [
     category: 'tech',
     tags: ['Hackathon', 'AI', 'Coding'],
     recommendationType: 'recommended',
-    posterUrl: 'https://picsum.photos/seed/201/600/400',
+    posterUrl: imageMap['event-poster-1'].imageUrl,
     description: 'A 12-hour hackathon focused on building innovative solutions using Artificial Intelligence. Prizes worth $5000 to be won!',
     venue: 'Main Auditorium',
     attendees: [
-      { name: 'Alice', avatarUrl: 'https://picsum.photos/seed/301/100/100' },
-      { name: 'Bob', avatarUrl: 'https://picsum.photos/seed/302/100/100' },
+      { name: 'Alice', avatarUrl: imageMap['attendee-1'].imageUrl },
+      { name: 'Bob', avatarUrl: imageMap['attendee-2'].imageUrl },
     ],
     registeredUsers: ['1'],
     isCompleted: false,
@@ -69,13 +79,13 @@ export const events: Event[] = [
     category: 'fests',
     tags: ['Fest', 'Music'],
     recommendationType: 'popular',
-    posterUrl: 'https://picsum.photos/seed/202/600/400',
+    posterUrl: imageMap['event-poster-2'].imageUrl,
     description: 'Get ready for the biggest musical night of the year! Featuring performances from famous bands and student artists.',
     venue: 'University Grounds',
     attendees: [
-      { name: 'Charlie', avatarUrl: 'https://picsum.photos/seed/303/100/100' },
-      { name: 'Diana', avatarUrl: 'https://picsum.photos/seed/304/100/100' },
-      { name: 'Eve', avatarUrl: 'https://picsum.photos/seed/301/100/100' },
+      { name: 'Charlie', avatarUrl: imageMap['attendee-3'].imageUrl },
+      { name: 'Diana', avatarUrl: imageMap['attendee-4'].imageUrl },
+      { name: 'Eve', avatarUrl: imageMap['attendee-1'].imageUrl },
     ],
     registeredUsers: ['1'],
     isCompleted: false,
@@ -90,11 +100,11 @@ export const events: Event[] = [
     college: 'College of Engineering, Trivandrum',
     category: 'workshops',
     tags: ['Workshop', 'Design'],
-    posterUrl: 'https://picsum.photos/seed/203/600/400',
+    posterUrl: imageMap['event-poster-3'].imageUrl,
     description: 'A hands-on workshop covering the fundamentals of User Interface and User Experience design. No prior experience required.',
     venue: 'Room 404, CS Block',
     attendees: [
-      { name: 'Frank', avatarUrl: 'https://picsum.photos/seed/302/100/100' },
+      { name: 'Frank', avatarUrl: imageMap['attendee-2'].imageUrl },
     ],
     registeredUsers: [],
     isCompleted: false,
@@ -109,7 +119,7 @@ export const events: Event[] = [
     college: 'Government Engineering College, Barton Hill, Trivandrum',
     category: 'sports',
     tags: ['Sports', 'Tournament'],
-    posterUrl: 'https://picsum.photos/seed/204/600/400',
+    posterUrl: imageMap['event-poster-4'].imageUrl,
     description: 'The annual cricket showdown is here! Cheer for your department as they battle for the championship trophy.',
     venue: 'Main Sports Field',
     attendees: [],
@@ -126,7 +136,7 @@ export const events: Event[] = [
     college: 'Rajagiri School of Engineering & Technology, Kakkanad',
     category: 'cultural',
     tags: ['Cultural', 'Dance'],
-    posterUrl: 'https://picsum.photos/seed/205/600/400',
+    posterUrl: imageMap['event-poster-5'].imageUrl,
     description: 'Experience the rich cultural heritage through a series of stunning traditional dance performances.',
     venue: 'Open Air Theatre',
     attendees: [],
@@ -143,7 +153,7 @@ export const events: Event[] = [
     college: 'TKM College of Engineering, Kollam',
     category: 'workshops',
     tags: ['Robotics', 'Tech', 'Workshop'],
-    posterUrl: 'https://picsum.photos/seed/206/600/400',
+    posterUrl: imageMap['event-poster-3'].imageUrl,
     description: 'Build and program your own robot in this intensive one-day workshop by IEEE.',
     venue: 'Robotics Lab',
     attendees: [],
@@ -160,7 +170,7 @@ export const events: Event[] = [
     college: 'NSS College of Engineering, Palakkad',
     category: 'social',
     tags: ['Social Service', 'Health'],
-    posterUrl: 'https://picsum.photos/seed/207/600/400',
+    posterUrl: imageMap['event-poster-4'].imageUrl,
     description: 'Donate blood and save lives. A noble cause organized by the NSS unit.',
     venue: 'College Auditorium',
     attendees: [],
@@ -177,7 +187,7 @@ export const events: Event[] = [
     college: 'Model Engineering College, Thrikkakara',
     category: 'tech',
     tags: ['FOSS', 'Linux', 'Tech'],
-    posterUrl: 'https://picsum.photos/seed/208/600/400',
+    posterUrl: imageMap['event-poster-1'].imageUrl,
     description: 'Join the FOSS community to discuss the latest in open-source software and Linux.',
     venue: 'Seminar Hall',
     attendees: [],
@@ -189,7 +199,7 @@ export const events: Event[] = [
 export const user: User = {
   id: '1',
   name: 'Alex Johnson',
-  avatarUrl: 'https://picsum.photos/seed/101/200/200',
+  avatarUrl: imageMap['user-avatar-1'].imageUrl,
   department: 'Computer Science',
   year: 3,
   interests: ['coding', 'ai', 'music'],

@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import Image from 'next/image';
 import { useRouter, notFound } from 'next/navigation';
-import { events } from '@/lib/data';
+import * as data from '@/lib/data';
 import { useUser, useFirestore } from '@/firebase';
 import { useToast } from '@/hooks/use-toast';
 import { registerForEvent, unregisterForEvent } from '@/firebase/events/service';
@@ -22,7 +22,7 @@ type EventDetailsPageProps = {
 };
 
 const EventDetailsPage = ({ params }: EventDetailsPageProps) => {
-  const event = events.find(e => e.id === params.id);
+  const event = data.events.find(e => e.id === params.id);
   const router = useRouter();
   const { toast } = useToast();
   const { user } = useUser();
