@@ -53,7 +53,6 @@ export function useCollection<T = DocumentData>(
         setLoading(false);
       },
       (err) => {
-        console.error(err);
         const permissionError = new FirestorePermissionError({
           path: collectionPath,
           operation: 'list'

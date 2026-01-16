@@ -2,17 +2,18 @@ export type SecurityRuleContext = {
     path: string;
     operation: 'get' | 'list' | 'create' | 'update' | 'delete';
     requestResourceData?: any;
+    uid?: string;
   };
   
   export class FirestorePermissionError extends Error {
     public context: SecurityRuleContext;
   
     constructor(context: SecurityRuleContext) {
-      const { path, operation } = context;
+      const { path, operation, uid } = context;
       const message = `FirestoreError: Missing or insufficient permissions: The following request was denied by Firestore Security Rules:\n${JSON.stringify({
           // Mock auth object for demonstration. In a real scenario, you might get this from your auth state.
           auth: {
-              uid: 'a-user-id', // This should be dynamically populated with the actual user's UID
+              uid: uid || 'anonymous',
           },
           method: operation,
           path: `/databases/(default)/documents${path.startsWith('/') ? '' : '/'}${path}`,

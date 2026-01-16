@@ -36,40 +36,46 @@ const ProfilePage = () => {
         name: user.displayName || '',
         email: user.email || '',
         avatarUrl: user.photoURL || '',
+        interests: [],
       })
     }
   }, [user]);
 
-  const handleSave = async () => {
+  const handleSave = () => {
     if (!firestore || !user) return;
     setIsSaving(true);
     const userRef = doc(firestore, 'users', user.uid);
-    try {
-      await setDoc(userRef, profile, { merge: true });
-      toast({
-        title: "Profile saved!",
-        description: "Your profile has been updated.",
-      });
-    } catch (e: any) {
-        console.error(e);
+    
+    setDoc(userRef, profile, { merge: true })
+      .then(() => {
+        toast({
+          title: "Profile saved!",
+          description: "Your profile has been updated.",
+        });
+      })
+      .catch(() => {
         const permissionError = new FirestorePermissionError({
           path: userRef.path,
           operation: 'update',
           requestResourceData: profile,
+          uid: user.uid,
         });
-
         errorEmitter.emit('permission-error', permissionError);
-        toast({
-          variant: 'destructive',
-          title: 'Uh oh! Something went wrong.',
-          description: 'Could not save profile. You may not have permission.'
-        });
-    } finally {
+      })
+      .finally(() => {
         setIsSaving(false);
-    }
+      });
   };
-
-  const userInterestDetails = userInterests.filter(interest => profile.interests?.includes(interest.id));
+  
+  const handleInterestToggle = (interestId: string) => {
+    setProfile(p => {
+      const currentInterests = p.interests || [];
+      const newInterests = currentInterests.includes(interestId)
+        ? currentInterests.filter(id => id !== interestId)
+        : [...currentInterests, interestId];
+      return { ...p, interests: newInterests };
+    });
+  };
 
   if (userLoading || !user) {
     return (
@@ -156,12 +162,20 @@ const ProfilePage = () => {
               <CardTitle>My Interests</CardTitle>
             </CardHeader>
             <CardContent className="flex flex-wrap gap-2">
-              {userInterestDetails.map(interest => (
-                <Badge key={interest.id} variant="secondary" className="text-base px-3 py-1">
-                  <interest.icon className="h-4 w-4 mr-2" />
-                  {interest.name}
-                </Badge>
-              ))}
+              {userInterests.map(interest => {
+                const isSelected = profile.interests?.includes(interest.id);
+                return (
+                    <Badge
+                        key={interest.id}
+                        variant={isSelected ? "default" : "secondary"}
+                        className="text-base px-3 py-1 cursor-pointer"
+                        onClick={() => handleInterestToggle(interest.id)}
+                    >
+                        <interest.icon className="h-4 w-4 mr-2" />
+                        {interest.name}
+                    </Badge>
+                )
+              })}
             </CardContent>
           </Card>
 
