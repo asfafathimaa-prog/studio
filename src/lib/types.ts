@@ -1,4 +1,5 @@
 import type { LucideIcon } from 'lucide-react';
+import type { User as FirebaseUser } from 'firebase/auth';
 
 export type Event = {
   id: string;
@@ -30,6 +31,21 @@ export type User = {
   eventsAttended: string[]; // array of event IDs
   badges: { name: string; icon: LucideIcon }[];
   participationScore: number; // 0 to 100
+};
+
+export type UserProfile = {
+  uid: string;
+  name: string;
+  email: string | null;
+  avatarUrl: string | null;
+  college?: string;
+  department?: string;
+  year?: number;
+  interests?: string[];
+};
+
+export type AppUser = FirebaseUser & {
+  profile: UserProfile | null;
 };
 
 export type Notification = {

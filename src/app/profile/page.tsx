@@ -1,7 +1,10 @@
 'use client';
 
+import { useEffect, useState } from 'react';
 import Image from 'next/image';
-import { user, userInterests } from '@/lib/data';
+import { useUser, useFirestore } from '@/firebase';
+import { doc, setDoc } from 'firebase/firestore';
+import { userInterests } from '@/lib/data';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
@@ -11,9 +14,71 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { ktuColleges } from '@/lib/colleges';
 import { Camera } from 'lucide-react';
+import { useToast } from '@/hooks/use-toast';
+import type { UserProfile } from '@/lib/types';
+import { errorEmitter } from '@/firebase/error-emitter';
+import { FirestorePermissionError } from '@/firebase/errors';
+
 
 const ProfilePage = () => {
-  const userInterestDetails = userInterests.filter(interest => user.interests.includes(interest.id));
+  const { user, loading: userLoading } = useUser();
+  const firestore = useFirestore();
+  const { toast } = useToast();
+  const [profile, setProfile] = useState<Partial<UserProfile>>({});
+  const [isSaving, setIsSaving] = useState(false);
+
+  useEffect(() => {
+    if (user?.profile) {
+      setProfile(user.profile);
+    } else if(user) {
+      setProfile({
+        uid: user.uid,
+        name: user.displayName || '',
+        email: user.email || '',
+        avatarUrl: user.photoURL || '',
+      })
+    }
+  }, [user]);
+
+  const handleSave = async () => {
+    if (!firestore || !user) return;
+    setIsSaving(true);
+    const userRef = doc(firestore, 'users', user.uid);
+    try {
+      await setDoc(userRef, profile, { merge: true });
+      toast({
+        title: "Profile saved!",
+        description: "Your profile has been updated.",
+      });
+    } catch (e: any) {
+        console.error(e);
+        const permissionError = new FirestorePermissionError({
+          path: userRef.path,
+          operation: 'update',
+          requestResourceData: profile,
+        });
+
+        errorEmitter.emit('permission-error', permissionError);
+        toast({
+          variant: 'destructive',
+          title: 'Uh oh! Something went wrong.',
+          description: 'Could not save profile. You may not have permission.'
+        });
+    } finally {
+        setIsSaving(false);
+    }
+  };
+
+  const userInterestDetails = userInterests.filter(interest => profile.interests?.includes(interest.id));
+
+  if (userLoading || !user) {
+    return (
+      <div className="container py-6">
+        <h1 className="text-3xl font-bold font-headline mb-6">My Profile</h1>
+        <p>Loading...</p>
+      </div>
+    );
+  }
 
   return (
     <div className="container py-6">
@@ -24,28 +89,39 @@ const ProfilePage = () => {
           <div className="flex items-center space-x-4">
             <div className="relative">
               <Avatar className="w-24 h-24 border-4 border-primary/20">
-                <AvatarImage src={user.avatarUrl} alt={user.name} data-ai-hint="person portrait" />
-                <AvatarFallback>{user.name.charAt(0)}</AvatarFallback>
+                <AvatarImage src={profile.avatarUrl || undefined} alt={profile.name} data-ai-hint="person portrait" />
+                <AvatarFallback>{profile.name?.charAt(0)}</AvatarFallback>
               </Avatar>
               <Button size="icon" className="absolute bottom-0 right-0 rounded-full h-8 w-8">
                 <Camera className="h-4 w-4" />
                 <span className="sr-only">Change photo</span>
               </Button>
             </div>
-            <div className='grid gap-2'>
+            <div className='grid gap-2 w-full'>
                 <Label htmlFor="full-name">Full Name</Label>
-                <Input id="full-name" defaultValue={user.name} />
+                <Input 
+                  id="full-name" 
+                  value={profile.name || ''} 
+                  onChange={(e) => setProfile(p => ({...p, name: e.target.value}))}
+                />
             </div>
           </div>
           
           <div className="grid md:grid-cols-2 gap-6">
             <div className="grid gap-2">
                 <Label htmlFor="department">Department</Label>
-                <Input id="department" defaultValue={user.department} />
+                <Input 
+                  id="department" 
+                  value={profile.department || ''}
+                  onChange={(e) => setProfile(p => ({...p, department: e.target.value}))}
+                />
             </div>
             <div className="grid gap-2">
                 <Label htmlFor="year">Year of Study</Label>
-                <Select defaultValue={String(user.year)}>
+                <Select 
+                  value={String(profile.year || '')}
+                  onValueChange={(value) => setProfile(p => ({...p, year: Number(value)}))}
+                >
                     <SelectTrigger>
                         <SelectValue placeholder="Select your year of study" />
                     </SelectTrigger>
@@ -59,7 +135,10 @@ const ProfilePage = () => {
             </div>
              <div className="grid gap-2 md:col-span-2">
                 <Label htmlFor="college">College</Label>
-                <Select defaultValue="College of Engineering, Trivandrum">
+                <Select 
+                  value={profile.college || ''}
+                  onValueChange={(value) => setProfile(p => ({...p, college: value}))}
+                >
                     <SelectTrigger>
                         <SelectValue placeholder="Select your college" />
                     </SelectTrigger>
@@ -88,7 +167,9 @@ const ProfilePage = () => {
 
           <div className="flex justify-end gap-2">
             <Button variant="outline">Cancel</Button>
-            <Button>Save Changes</Button>
+            <Button onClick={handleSave} disabled={isSaving}>
+              {isSaving ? 'Saving...' : 'Save Changes'}
+            </Button>
           </div>
         </CardContent>
       </Card>

@@ -8,8 +8,20 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { ktuColleges } from "@/lib/colleges";
 import Link from "next/link";
 import { GoogleIcon } from "@/components/GoogleIcon";
+import { signInWithGoogle } from "@/firebase/auth/service";
+import { useRouter } from "next/navigation";
+
 
 export default function SignupPage() {
+  const router = useRouter();
+
+  const handleGoogleSignIn = async () => {
+    const user = await signInWithGoogle();
+    if (user) {
+      router.push('/');
+    }
+  };
+
   return (
     <div className="flex items-center justify-center min-h-screen bg-background p-4">
       <Card className="mx-auto w-full max-w-sm">
@@ -68,7 +80,7 @@ export default function SignupPage() {
             <Button type="submit" className="w-full">
               Create an account
             </Button>
-            <Button variant="outline" className="w-full">
+            <Button variant="outline" className="w-full" onClick={handleGoogleSignIn}>
               <GoogleIcon />
               <span className="ml-2">Sign up with Google</span>
             </Button>

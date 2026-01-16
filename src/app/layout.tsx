@@ -2,6 +2,8 @@ import type { Metadata } from 'next';
 import { Toaster } from '@/components/ui/toaster';
 import AppLayout from '@/components/AppLayout';
 import './globals.css';
+import { FirebaseClientProvider } from '@/firebase/client-provider';
+import FirebaseErrorListener from '@/components/FirebaseErrorListener';
 
 export const metadata: Metadata = {
   title: 'CampusPulse',
@@ -24,8 +26,11 @@ export default function RootLayout({
         />
       </head>
       <body className="h-full font-body antialiased">
-        <AppLayout>{children}</AppLayout>
-        <Toaster />
+        <FirebaseClientProvider>
+          <AppLayout>{children}</AppLayout>
+          <Toaster />
+          <FirebaseErrorListener />
+        </FirebaseClientProvider>
       </body>
     </html>
   );
