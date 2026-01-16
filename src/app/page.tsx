@@ -23,10 +23,18 @@ export default function Home() {
 
   const [recommendedEvents, setRecommendedEvents] = useState<Event[]>([]);
   const [isRecommending, setIsRecommending] = useState(false);
+  const [clientFilteredEvents, setClientFilteredEvents] = useState<Event[]>([]);
+  const [isClient, setIsClient] = useState(false);
+
+  useEffect(() => {
+    // This ensures client-side-only logic runs after hydration.
+    setIsClient(true);
+  }, []);
+
 
   useEffect(() => {
     const getRecommendations = async () => {
-      if (user?.profile?.interests && user.profile.interests.length > 0 && events) {
+      if (isClient && user?.profile?.interests && user.profile.interests.length > 0 && events) {
         setIsRecommending(true);
         try {
           const upcomingEvents = events.filter(e => (e.datetime as Timestamp).toDate() > new Date());
@@ -54,7 +62,7 @@ export default function Home() {
     };
 
     getRecommendations();
-  }, [user, events]);
+  }, [user, events, isClient]);
 
   const clubs = useMemo(() => {
     if (!events) return [];
@@ -62,22 +70,26 @@ export default function Home() {
     return [...new Set(allClubs)];
   }, [events]);
 
-  const filteredEvents = useMemo(() => {
-    if (!events) return [];
-    const recommendedEventIds = new Set(recommendedEvents.map(e => e.id));
-    const now = new Date();
-    return events.filter(event => {
-      if (recommendedEventIds.has(event.id)) return false;
-      
-      const eventDate = (event.datetime as Timestamp).toDate();
-      if (eventDate < now) return false;
-
-      const categoryMatch = filters.category === 'all' || event.category === filters.category;
-      const collegeMatch = filters.college === 'all' || event.collegeName === filters.college;
-      const clubMatch = filters.club === 'all' || event.organizer === filters.club;
-      return categoryMatch && collegeMatch && clubMatch;
-    });
-  }, [filters, events, recommendedEvents]);
+  useEffect(() => {
+    if (isClient && events) {
+        const recommendedEventIds = new Set(recommendedEvents.map(e => e.id));
+        const now = new Date();
+        const filtered = events.filter(event => {
+          if (recommendedEventIds.has(event.id)) return false;
+          
+          const eventDate = (event.datetime as Timestamp).toDate();
+          if (eventDate < now) return false;
+    
+          const categoryMatch = filters.category === 'all' || event.category === filters.category;
+          const collegeMatch = filters.college === 'all' || event.collegeName === filters.college;
+          const clubMatch = filters.club === 'all' || event.organizer === filters.club;
+          return categoryMatch && collegeMatch && clubMatch;
+        });
+        setClientFilteredEvents(filtered);
+    }
+  }, [filters, events, recommendedEvents, isClient]);
+  
+  const filteredEvents = isClient ? clientFilteredEvents : [];
 
   return (
     <div className="container mx-auto sm:px-4 py-6">
@@ -118,7 +130,7 @@ export default function Home() {
         <h2 className="text-xl font-bold font-headline mb-4">
           Upcoming Events
         </h2>
-        {eventsLoading ? (
+        {eventsLoading || !isClient ? (
             <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
               <Skeleton className="h-80 w-full" />
               <Skeleton className="h-80 w-full" />
